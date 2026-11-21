@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>青芽 · 轻盈出发</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="garden" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 770Q170 700 355 795T740 785T1100 788T1440 765V900H0Z" fill="#e4efce"/>
+    <path d="M0 830Q230 755 440 838T860 824T1440 820V900H0Z" fill="#d8e8bd"/>
+    <g fill="none" stroke="#a6c48d" stroke-width="5" stroke-linecap="round">
+      <path d="M75 850Q42 752 84 680M80 760Q120 714 146 728M65 795Q25 753 15 770"/>
+      <path d="M1350 852Q1375 741 1338 665M1354 767Q1312 728 1292 746M1362 804Q1404 756 1426 773"/>
+    </g>
+    <g fill="#b8d39c">
+      <ellipse cx="137" cy="721" rx="28" ry="12" transform="rotate(-25 137 721)"/>
+      <ellipse cx="25" cy="766" rx="25" ry="11" transform="rotate(30 25 766)"/>
+      <ellipse cx="1300" cy="738" rx="28" ry="12" transform="rotate(25 1300 738)"/>
+      <ellipse cx="1418" cy="767" rx="25" ry="11" transform="rotate(-30 1418 767)"/>
+    </g>
+    <g transform="translate(115 632)">
+      <ellipse cx="95" cy="168" rx="98" ry="21" fill="#b5ce97"/>
+      <ellipse cx="95" cy="145" rx="66" ry="49" fill="#badb9f"/>
+      <circle cx="56" cy="101" r="30" fill="#badb9f"/>
+      <circle cx="134" cy="101" r="30" fill="#badb9f"/>
+      <circle cx="56" cy="101" r="17" fill="#fffdf0"/>
+      <circle cx="134" cy="101" r="17" fill="#fffdf0"/>
+      <circle cx="59" cy="104" r="7" fill="#3c6043"/>
+      <circle cx="131" cy="104" r="7" fill="#3c6043"/>
+      <circle cx="61" cy="101" r="2" fill="#fff"/>
+      <circle cx="133" cy="101" r="2" fill="#fff"/>
+      <path d="M81 140Q95 151 109 140" fill="none" stroke="#52794b" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="62" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
+      <ellipse cx="128" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
+      <path d="M46 151Q28 164 35 178M144 151Q163 164 156 178" fill="none" stroke="#92b97d" stroke-width="14" stroke-linecap="round"/>
+      <path d="M71 153L95 167L119 153V193L95 180L71 193Z" fill="#fff9df" stroke="#c5c893" stroke-width="2"/>
+      <path d="M95 167V180" stroke="#c5c893" stroke-width="2"/>
+      <g class="butterfly" transform="translate(169 49)">
+        <ellipse cx="-7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(-35)"/>
+        <ellipse cx="7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(35)"/>
+        <path d="M0-5V9" stroke="#8c885c" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g fill="#f8f3d3" stroke="#d4d7a8" stroke-width="2">
+      <circle cx="1240" cy="774" r="9"/><circle cx="1264" cy="799" r="7"/><circle cx="1199" cy="818" r="8"/>
+    </g>
+  </svg>
+
+  <main class="home">
+    <header class="topbar">
+      <div class="brand"><span class="brand-leaf">q</span><span>青芽</span><small>轻盈出发，慢慢生长</small></div>
+      <div class="header-actions">
+        <button id="shortcuts-button" class="text-button" type="button">快捷键</button>
+        <button id="settings-button" class="text-button" type="button">自定义</button>
+        <time id="clock"></time>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <p id="date" class="eyebrow"></p>
+      <h1 id="greeting">晚上好</h1>
+      <p>不着急，把重要的事一件件做好。</p>
+    </section>
+
+    <form id="search-form" class="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+      <input id="search-input" type="text" autocomplete="off" placeholder="搜索，或输入网址" aria-label="搜索或输入网址">
+      <button type="submit">搜索</button>
+    </form>
+
+    <section id="links" class="link-groups" aria-label="常用网站"></section>
+    <footer><span class="status-dot"></span>本地主页 · 配置仅保存在此浏览器</footer>
+  </main>
+
+  <dialog id="shortcuts-dialog" class="panel">
+    <div class="panel-heading"><h2>顺手的快捷键</h2><button class="close-button" aria-label="关闭">×</button></div>
+    <div class="shortcut-list">
+      <div><span>恢复关闭的标签</span><kbd>Ctrl + Shift + T</kbd></div>
+      <div><span>新建／关闭标签</span><span><kbd>Ctrl + T</kbd> / <kbd>Ctrl + W</kbd></span></div>
+      <div><span>切换标签</span><span><kbd>Ctrl + Tab</kbd> / <kbd>Ctrl + Shift + Tab</kbd></span></div>
+      <div><span>切换 Space</span><kbd>Alt + S</kbd></div>
+      <div><span>网页区域截图</span><kbd>Win + Shift + S</kbd></div>
+      <div><span>收藏网页／显示书签栏</span><span><kbd>Ctrl + D</kbd> / <kbd>Ctrl + Shift + B</kbd></span></div>
+      <div><span>页面查找／地址栏</span><span><kbd>Ctrl + F</kbd> / <kbd>Ctrl + L</kbd></span></div>
+      <div><span>全屏</span><kbd>F11</kbd></div>
+    </div>
+    <p class="hint">FlowMouse：右键画 →← 恢复标签，↓→ 关闭标签。浏览器内部页面不支持手势。</p>
+  </dialog>
+
+  <dialog id="settings-dialog" class="panel settings-panel">
+    <div class="panel-heading"><h2>打理你的小花园</h2><button class="close-button" aria-label="关闭">×</button></div>
+    <label class="setting-label">搜索引擎
+      <select id="engine">
+        <option value="bing">必应</option>
+        <option value="baidu">百度</option>
+        <option value="google">Google</option>
+      </select>
+    </label>
+    <div class="setting-label">快捷入口 <span>按分组编辑；名称和网址用竖线分隔</span></div>
+    <div id="editor"></div>
+    <div class="settings-actions"><button id="reset-button" class="secondary-button">恢复默认</button><button id="save-button" class="primary-button">保存设置</button></div>
+    <p id="save-status" class="hint" role="status"></p>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
