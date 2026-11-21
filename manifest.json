@@ -9,6 +9,12 @@
   },
   "action": {
     "default_title": "青芽主页设置",
-    "default_popup": "settings.html"
+    "default_popup": "settings.html",
+    "default_icon": {
+      "128": "icon.png"
+    }
+  },
+  "icons": {
+    "128": "icon.png"
   }
 }

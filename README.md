@@ -41,6 +41,7 @@
 | `style.css` | 页面样式与响应式布局 |
 | `app.js` | 搜索、入口渲染、配置读写 |
 | `settings.html` | 工具栏弹出说明 |
+| `icon.html` / `icon.png` | 青芽图标源文件与扩展图标 |
 
 ## 隐私
 
