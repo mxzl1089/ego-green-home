@@ -1,0 +1,11 @@
+# 本地备份 / 证据链，不随扩展发布
+orig/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+.idea/
+.vscode/

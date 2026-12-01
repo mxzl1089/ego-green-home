@@ -1,1 +1,995 @@
-:root{font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#35553d;background:#f4f8eb;font-synthesis:none;--ink:#35553d;--muted:#7c9276;--line:#d6e2c5;--green:#6c9466;--paper:#fffef5}*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.garden{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.home{position:relative;z-index:1;width:min(1040px,calc(100% - 64px));min-height:100vh;margin:auto;padding:34px 0 22px;display:flex;flex-direction:column}.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:2px}.brand small{font-size:12px;letter-spacing:0;color:var(--muted);margin-left:6px}.brand-leaf{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;background:#edf5df;border-radius:9px}.brand-leaf svg{width:25px;height:25px;display:block}.brand-leaf+span{transform:translateY(-1px)}.header-actions{display:flex;align-items:center;gap:18px}#clock{font-size:13px;color:#70866b;font-variant-numeric:tabular-nums}.text-button{border:0;background:transparent;color:#70866b;padding:6px 0;font-size:13px}.text-button:hover{color:#3d6a43}.welcome{margin:52px 0 24px;text-align:center}.eyebrow{font-size:12px!important;color:#8ba17e!important;letter-spacing:2px}.welcome h1{font-size:31px;font-weight:500;letter-spacing:3px;margin:10px 0 12px}.welcome p{font-size:13px;color:var(--muted);margin:0}.search{display:flex;align-items:center;gap:12px;width:min(620px,100%);margin:0 auto 34px;background:#fffef9;border:1px solid #cbdcba;border-radius:28px;padding:7px 8px 7px 20px;box-shadow:0 3px 0 #e2e9d5}.search:focus-within{border-color:#8fad7b;box-shadow:0 0 0 3px #dce9cc}.search svg{width:20px;height:20px;fill:none;stroke:#86a079;stroke-width:1.7;flex:none}.search input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:14px;padding:8px 0}.search input::placeholder{color:#9baa91}.search button{border:0;background:#dce9c9;color:#4e7049;border-radius:20px;padding:9px 20px;font-size:13px}.search button:hover{background:#cbdcaf}.link-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.group{border:1px solid var(--line);background:#fffef8d9;border-radius:16px;padding:20px 16px 14px;min-width:0}.group:nth-child(even){background:#f9fcf0e8}.group-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;margin:0 0 16px;color:#66815d}.group-title:before{content:"";width:7px;height:13px;border-radius:90% 10% 80% 20%;background:#adc994;transform:rotate(25deg)}.group-links{display:flex;flex-direction:column;gap:4px}.site-link{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:13px;padding:8px;border-radius:9px;overflow:hidden;white-space:nowrap}.site-link:hover{background:#eaf2dc}.site-link span{overflow:hidden;text-overflow:ellipsis}.site-icon{display:flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none;background:#e9f0dc;border:1px solid #d6e3c1;border-radius:9px;color:#6a8a5f;font-size:12px}.site-link:nth-child(2n) .site-icon{background:#faf3d9;border-color:#ebe3bf;color:#9b9363}footer{margin-top:auto;text-align:center;padding-top:45px;color:#8b9c7f;font-size:11px;letter-spacing:1px}.status-dot{display:inline-block;width:5px;height:5px;background:#a9c290;border-radius:50%;margin-right:6px;vertical-align:2px}.panel{color:var(--ink);background:#fbfdf5;border:1px solid #cbdcba;border-radius:18px;padding:26px;width:min(540px,calc(100% - 32px));box-shadow:0 12px 60px #35553d24}.panel::backdrop{background:#2e493c45;backdrop-filter:blur(3px)}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.panel h2{font-size:18px;font-weight:500;margin:0}.close-button{border:0;background:#eaf2dd;border-radius:50%;width:30px;height:30px;color:#68805e;font-size:21px;line-height:1}.shortcut-list>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #e2ead5;font-size:13px}.shortcut-list>div:last-child{border:0}kbd{font-family:inherit;font-size:11px;white-space:nowrap;background:#edf3e2;border:1px solid #d5e0c4;border-bottom-width:2px;border-radius:5px;padding:3px 6px;color:#62795a}.hint{font-size:12px;line-height:1.8;color:#829276;margin:18px 0 0}.settings-panel{width:min(680px,calc(100% - 32px))}.setting-label{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px;margin:18px 0 8px}.setting-label span{font-size:11px;color:var(--muted)}select{border:1px solid var(--line);border-radius:8px;background:#fffef8;color:var(--ink);padding:6px 10px}#editor{display:grid;grid-template-columns:1fr 1fr;gap:16px}#editor label{font-size:12px;color:#6e8762}#editor textarea{display:block;width:100%;min-height:86px;resize:vertical;border:1px solid #d6e2c5;border-radius:10px;background:#fffef8;color:var(--ink);padding:10px;font-size:12px;line-height:1.8;margin-top:6px;outline:0}#editor textarea:focus{border-color:#91ac7e}.settings-actions{display:flex;justify-content:space-between;margin-top:24px}.primary-button,.secondary-button{border-radius:9px;padding:9px 18px;font-size:13px}.primary-button{border:1px solid #769769;background:#dceac9;color:#4a6c41}.secondary-button{border:1px solid #d9dfcc;background:transparent;color:#8a927e}@media(prefers-reduced-motion:no-preference){.butterfly{animation:hover 3s ease-in-out infinite}@keyframes hover{50%{transform:translate(169px,43px) rotate(8deg)}}}@media(min-width:1500px){.welcome{margin-top:75px}.home{padding-top:42px}.group{padding:23px 20px 18px}}@media(max-width:800px){.home{width:calc(100% - 32px);padding-top:20px}.brand small{display:none}.header-actions{gap:12px}.link-groups{grid-template-columns:1fr 1fr}.welcome{margin-top:38px}.garden{opacity:.65}footer{padding-top:28px}}@media(max-width:480px){.link-groups{grid-template-columns:1fr}.group{padding:14px 16px}.group-links{display:grid;grid-template-columns:1fr 1fr}.welcome h1{font-size:26px}.search button{padding:8px 14px}#clock{display:none}#editor{grid-template-columns:1fr}.shortcut-list>div{align-items:flex-start;flex-direction:column;gap:7px}}
+/* ============================================================
+   1. 主题令牌：整页的颜色只在这里出现
+   ------------------------------------------------------------
+   加一个主题 = 复制一份 html[data-theme="x"] 的变量块改值
+              + 在最下面 [data-theme-id="x"] 里给它一个小色卡
+   组件样式一律用 var(...)，不再写死十六进制 —— 换肤只动令牌。
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+  font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  font-synthesis: none;
+
+  /* 底与文字 */
+  --bg: #f4f8eb;
+  --ink: #35553d;
+  --ink-2: #4f7152;
+  --ink-3: #5f7c57;
+  --muted: #7c9276;
+  --muted-2: #8ba17e;
+  --faint: #9baa91;
+
+  /* 线 */
+  --line: #d6e2c5;
+  --line-soft: #e0e9d2;
+  --line-strong: #cbdcba;
+
+  /* 绿调 */
+  --green: #6c9466;
+  --green-soft: #9dbb84;
+  --icon: #86a079;
+
+  /* 面 */
+  --paper: #fffef5;
+  --panel: #fbfdf5;
+  --surface: #fffef8;
+  --glass: #fffef8a6;
+  --card: #fffef8f2;
+  --card-warm: #fffdf2f4;
+
+  /* 浅色底（hover / 图标 / 按钮） */
+  --tint: #eef5e2;
+  --tint-2: #edf5df;
+  --tint-3: #eaf2dc;
+  --accent: #dce9c9;
+  --accent-2: #cbdcaf;
+  --on-accent: #4e7049;
+
+  /* 进度与开关 */
+  --track: #e3ecd4;
+  --bar-a: #9cc47c;
+  --bar-b: #dfe8d0;
+  --bar-warm: #d3bf83;
+  --switch-off: #e4ebd8;
+  --switch-off-line: #d3dfc2;
+  --switch-on: #bcd9a0;
+  --switch-on-line: #a8cb89;
+
+  /* 站点图标底 */
+  --chip: #e9f0dc;
+  --chip-line: #d6e3c1;
+  --chip-ink: #6a8a5f;
+  --chip-warm: #faf3d9;
+  --chip-warm-line: #ebe3bf;
+  --chip-warm-ink: #9b9363;
+
+  /* 卡片上的小装饰 */
+  --leaf-a: #eaf2db;
+  --leaf-b: #f4edce;
+  --leaf-c: #f3e7dd;
+  --leaf-accent: #a9c290;
+  --edge-a: #b7d29e;
+  --edge-b: #e2eac5;
+  --bud-a: #b8d39c;
+  --bud-b: #d5e6bc;
+
+  /* 相册 */
+  --photo-ink: #5f7457;
+  --photo-bg: #fffdf3d9;
+
+  /* 「自定义 ego」胶囊 */
+  --pill-bg: #dff0c6;
+  --pill-ink: #3d6a43;
+  --pill-line: #c6e0a4;
+  --pill-hover: #d3eab4;
+
+  /* 阴影 */
+  --shadow-card: 0 5px 16px #35553d09;
+  --shadow-card-hover: 0 14px 28px #35553d17;
+  --shadow-panel: 0 12px 60px #35553d24;
+  --shadow-search: 0 3px 0 #e2e9d5, 0 10px 26px #6c946614;
+  --shadow-photo: 0 4px 12px #35553d1c, inset 0 0 0 1.5px #fffdf6aa;
+  --shadow-photo-hover: 0 7px 18px #35553d2b, inset 0 0 0 1.5px #fffdf6cc;
+  --backdrop: #2e493c45;
+
+  /* 背景插画强度：深色主题靠压暗它来融入夜色 */
+  --garden-opacity: 1;
+}
+
+/* 晨雾：把青绿抽掉饱和度，灰一点，久看更静。
+   插画不重画 —— 雾 = 把颜色冲淡，所以只把它的透明度压低，绿自然褪成灰绿。 */
+html[data-theme="mist"] {
+  --bg: #e9edee;
+  --ink: #333f3a;
+  --ink-2: #44554d;
+  --ink-3: #4f6259;
+  --muted: #78877f;
+  --muted-2: #8b9a92;
+  --faint: #9aa7a0;
+
+  --line: #d7ded9;
+  --line-soft: #e2e8e3;
+  --line-strong: #cbd5ce;
+
+  --green: #6f8477;
+  --green-soft: #93a79b;
+  --icon: #84978b;
+
+  --paper: #fafbf9;
+  --panel: #f7f9f7;
+  --surface: #fdfefd;
+  --glass: #fafbf9b0;
+  --card: #fcfdfbf2;
+  --card-warm: #fbfcf8f2;
+
+  --tint: #e6ede9;
+  --tint-2: #e9efeb;
+  --tint-3: #e4ebe7;
+  --accent: #d7e3dc;
+  --accent-2: #c6d6cd;
+  --on-accent: #3f544a;
+
+  --track: #dfe6e1;
+  --bar-a: #8fa79a;
+  --bar-b: #dae2dd;
+  --bar-warm: #d3c9a8;
+  --switch-off: #e2e7e3;
+  --switch-off-line: #d0d8d2;
+  --switch-on: #b3c7bb;
+  --switch-on-line: #9fb5a8;
+
+  --chip: #e8eeea;
+  --chip-line: #d4ded8;
+  --chip-ink: #5e7269;
+  --chip-warm: #f4efdf;
+  --chip-warm-line: #e5ddc8;
+  --chip-warm-ink: #8d8663;
+
+  --leaf-a: #e4ebe6;
+  --leaf-b: #f0ebdc;
+  --leaf-c: #eee5de;
+  --leaf-accent: #a3b8ab;
+  --edge-a: #aec4b7;
+  --edge-b: #dce4de;
+  --bud-a: #adc3b6;
+  --bud-b: #cfdcd4;
+
+  --photo-ink: #5b6d64;
+  --photo-bg: #fbfcfad9;
+
+  --pill-bg: #dbe8e0;
+  --pill-ink: #3b5147;
+  --pill-line: #c4d6cb;
+  --pill-hover: #cfdfd5;
+
+  --shadow-card: 0 5px 16px #2f3a330a;
+  --shadow-card-hover: 0 14px 28px #2f3a3317;
+  --shadow-panel: 0 12px 60px #2f3a3324;
+  --shadow-search: 0 3px 0 #dfe5e0, 0 10px 26px #6f847714;
+  --shadow-photo: 0 4px 12px #2f3a331c, inset 0 0 0 1.5px #fdfefdaa;
+  --shadow-photo-hover: 0 7px 18px #2f3a332b, inset 0 0 0 1.5px #fdfefdcc;
+  --backdrop: #2f3a3345;
+
+  --garden-opacity: .55;
+}
+
+/* 暮色：深底浅字。插画不重画，靠压到很低的透明度融进夜色 */
+html[data-theme="dusk"] {
+  color-scheme: dark;
+
+  --bg: #1b221f;
+  --ink: #dbe6dd;
+  --ink-2: #eaf3ec;
+  --ink-3: #cfdccf;
+  --muted: #93a79a;
+  --muted-2: #7f9387;
+  --faint: #6d8175;
+
+  --line: #36433c;
+  --line-soft: #2c3832;
+  --line-strong: #415046;
+
+  --green: #9cc47c;
+  --green-soft: #7ba262;
+  --icon: #8fa78c;
+
+  --paper: #212a25;
+  --panel: #202824;
+  --surface: #26302a;
+  --glass: #1d2521c4;
+  --card: #212a25f2;
+  --card-warm: #232c27f2;
+
+  --tint: #2b3630;
+  --tint-2: #2c3831;
+  --tint-3: #2f3c34;
+  --accent: #33422f;
+  --accent-2: #3d4f38;
+  --on-accent: #d8e8c8;
+
+  --track: #2c3832;
+  --bar-a: #7fa863;
+  --bar-b: #34423a;
+  --bar-warm: #b09a5e;
+  --switch-off: #2f3a34;
+  --switch-off-line: #3d4b43;
+  --switch-on: #4e6b41;
+  --switch-on-line: #5f8050;
+
+  --chip: #2a352f;
+  --chip-line: #38453d;
+  --chip-ink: #a9c3a6;
+  --chip-warm: #332f24;
+  --chip-warm-line: #453f2e;
+  --chip-warm-ink: #c2b489;
+
+  --leaf-a: #27332b;
+  --leaf-b: #332f24;
+  --leaf-c: #322a25;
+  --leaf-accent: #7ba262;
+  --edge-a: #4b6b40;
+  --edge-b: #2b3830;
+  --bud-a: #6f9a5c;
+  --bud-b: #8db47a;
+
+  --photo-ink: #c9d8c9;
+  --photo-bg: #1b221fcc;
+
+  --pill-bg: #3a5136;
+  --pill-ink: #dff2cc;
+  --pill-line: #4c6847;
+  --pill-hover: #44603f;
+
+  --shadow-card: 0 5px 16px #0000004d;
+  --shadow-card-hover: 0 14px 28px #00000073;
+  --shadow-panel: 0 12px 60px #0000008c;
+  --shadow-search: 0 3px 0 #00000033, 0 10px 26px #00000040;
+  --shadow-photo: 0 4px 12px #00000073, inset 0 0 0 1.5px #ffffff1f;
+  --shadow-photo-hover: 0 7px 18px #00000094, inset 0 0 0 1.5px #ffffff2e;
+  --backdrop: #000000a6;
+
+  --garden-opacity: .45;
+}
+
+/* 夜色里那张插画的天空是和页面底色等大的近白矩形，直接压透明度会变成一层奶白雾，
+   把整页字都糊淡。所以把天空渐变的三个 stop 改成页面底色 —— 天空消失，
+   只剩山丘、青蛙、花和萤火虫浮在暗底上。stop-color 是表现属性，CSS 能盖过它。 */
+html[data-theme="dusk"] #sky stop { stop-color: #1b221f; }
+/* 白云在暗底上会变成几坨脏灰，压到几乎看不见，只留一点夜色层次 */
+html[data-theme="dusk"] .cloud { fill: #8fa79a; opacity: .1; }
+
+/* ============================================================
+   2. 基础
+   ============================================================ */
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--bg); transition: background .3s ease, color .3s ease; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+
+/* 背景插画：全部装饰，不拦截鼠标 */
+.garden {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+  opacity: var(--garden-opacity);
+  transition: opacity .3s ease;
+}
+/* 天体：位置由 clock.js 每分钟算一次（见 paintSun），这里只管"长什么样"。
+   不加 transform 过渡 —— 一分钟才挪一两个像素，加了反而每次开标签页会从初始位置滑一下。
+   两层光晕用 opacity 切换，fill 都写在 HTML 的行内属性里：
+   外部样式表里写 url(#渐变) 有解析风险，换成切透明度就绕开了。 */
+.sun-core, .sun-glow, .moon-glow, .moon-core { transition: opacity .5s ease; }
+/* 月亮用"奶白平涂 + 一圈细描边"，和青蛙领结、花的画法一致；
+   纯色浅圆在浅天空上要么看不见、要么像贴上去的片子，描边才是它成为"画"的原因 */
+.sun-core { fill: #f7e7a8; opacity: .72; }
+.moon-core { fill: #f8f2da; stroke: #b3c8a8; stroke-width: 1.8; stroke-linejoin: round; }
+.moon-glow, .moon-core, .moon-star { opacity: 0; }
+/* 默认描边色 sage —— 奶黄在浅天空上等于没画；深色主题会把 fill 换回奶黄，见下面 dusk 段。
+   一颗孤圆是"异物"，一圆两星才是"夜空一角" */
+.moon-star { fill: #b9cbaa; }
+.sun[data-body="moon"] .sun-glow,
+.sun[data-body="moon"] .sun-core { opacity: 0; }
+.sun[data-body="moon"] .moon-glow,
+.sun[data-body="moon"] .moon-core { opacity: 1; }
+.sun[data-body="moon"] .moon-star { opacity: .65; }
+
+.sun-rays { transform-box: fill-box; transform-origin: center; animation: sun-spin 90s linear infinite; }
+.face { color: #a8853f; opacity: 0; }
+.sun[data-body="sun"] .face { opacity: 1; }
+.sun[data-body="moon"] .sun-rays { opacity: 0; }
+
+@keyframes sun-spin { to { transform: rotate(360deg); } }
+html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #fff6cf; }
+
+.cloud-a { animation: drift-a 26s ease-in-out infinite; }
+.cloud-b { animation: drift-b 34s ease-in-out infinite; }
+.cloud-c { animation: drift-a 40s ease-in-out infinite reverse; }
+.leaf-a { animation: drift-b 18s ease-in-out infinite; }
+.leaf-b { animation: drift-a 22s ease-in-out infinite reverse; }
+.leaf-c { animation: drift-b 27s ease-in-out infinite; }
+.flower { transform-box: fill-box; transform-origin: bottom center; animation: sway 6s ease-in-out infinite; }
+.flower-b { animation-delay: -3s; }
+.butterfly { animation: hover 3s ease-in-out infinite; transform-box: fill-box; }
+.frog-eyes { transform-box: fill-box; transform-origin: center; animation: blink 8s ease-in-out infinite; }
+.firefly { transform-box: fill-box; animation: firefly 7s ease-in-out infinite; }
+.firefly-b { animation-delay: -2.4s; }
+.firefly-c { animation-delay: -4.8s; }
+
+@keyframes drift-a { 50% { transform: translateX(26px); } }
+@keyframes drift-b { 50% { transform: translateX(-22px) translateY(6px); } }
+@keyframes sway { 50% { transform: rotate(5deg); } }
+@keyframes hover { 50% { transform: translateY(-8px) rotate(8deg); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+@keyframes firefly {
+  0%, 100% { opacity: .18; transform: translate(0, 0); }
+  50% { opacity: .9; transform: translate(4px, -12px); }
+}
+
+.home {
+  position: relative;
+  z-index: 1;
+  width: min(1040px, calc(100% - 64px));
+  min-height: 100vh;
+  margin: auto;
+  padding: 20px 0 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   3. 顶栏：品牌左，时间正中，动效开关右
+   ============================================================ */
+
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 20px;
+  min-height: 64px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: 2px; padding-top: 7px; }
+.brand small { font-size: 12px; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+.brand-leaf {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; flex: none;
+  background: var(--tint-2); border: 1px solid var(--line-soft); border-radius: 10px;
+}
+.brand-leaf svg { width: 25px; height: 25px; display: block; }
+.brand-leaf + span { transform: translateY(-1px); }
+.header-actions {
+  justify-self: end;
+  display: flex; align-items: center; gap: 2px;
+  padding: 3px 5px; margin-top: 4px;
+  background: var(--glass); border: 1px solid var(--line-soft); border-radius: 20px;
+  backdrop-filter: blur(8px);
+}
+
+/* ============================================================
+   4. 右下角胶囊 + 菜单
+   ============================================================ */
+
+/* 三个常用入口并排 + 最右一颗「自定义 ego」菜单入口。
+   四颗同一套胶囊外观，只有菜单那颗带铅笔图标 —— 图标是「这里能展开」的提示。 */
+.dock {
+  position: fixed; right: 18px; bottom: 14px; z-index: 6;
+  display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px;
+  max-width: calc(100% - 20px);
+  transition: opacity .2s ease;
+}
+.dock-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--pill-line); border-radius: 999px;
+  background: var(--pill-bg); color: var(--pill-ink);
+  font-size: 12.5px; letter-spacing: .3px;
+  box-shadow: var(--shadow-card);
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.dock-pill:hover { background: var(--pill-hover); box-shadow: var(--shadow-card-hover); }
+.dock-pill:active { transform: translateY(1px); }
+
+/* 左下角：同款胶囊，缩一号。脏数据清理不常用，给它角落就好 */
+.dock-left { position: fixed; left: 18px; bottom: 14px; z-index: 6; }
+.dock-pill--tiny { padding: 6px 11px; gap: 5px; font-size: 11.5px; letter-spacing: 0; }
+.dock-pill--tiny svg { width: 12px; height: 12px; margin-left: 0; stroke-width: 1.5; }
+.dock-pill svg {
+  width: 13px; height: 13px; flex: none; margin-left: -2px;
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.dock-menu {
+  position: absolute; right: 0; bottom: calc(100% + 8px);
+  min-width: 168px; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--paper); border: 1px solid var(--line-soft); border-radius: 14px;
+  box-shadow: var(--shadow-card-hover);
+}
+.dock-menu[hidden] { display: none; }
+.dock-menu-note { margin: 4px 8px 6px; font-size: 11px; color: var(--muted-2); }
+.dock-menu button {
+  border: 0; background: transparent; text-align: left;
+  color: var(--ink-3); font-size: 12.5px; padding: 8px 10px; border-radius: 9px;
+  transition: background .15s ease, color .15s ease;
+}
+.dock-menu button:hover { background: var(--tint); color: var(--ink-2); }
+/* 占位项：虚线框，一眼看出是个空槽，点不动 */
+.dock-menu button[disabled] { border: 1px dashed var(--line); color: var(--faint); cursor: default; }
+.dock-menu button[disabled]:hover { background: transparent; color: var(--faint); }
+
+/* ============================================================
+   5. 动效开关：小嫩芽滑块
+   ============================================================ */
+
+.motion-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; background: transparent; padding: 4px 6px; border-radius: 14px;
+  transition: background .18s ease;
+}
+.motion-toggle:hover { background: var(--tint); }
+.motion-track {
+  position: relative; width: 32px; height: 17px; flex: none;
+  border: 1px solid var(--switch-off-line); border-radius: 999px; background: var(--switch-off);
+  transition: background .25s ease, border-color .25s ease;
+}
+.motion-knob {
+  position: absolute; top: 1px; left: 1px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--surface); box-shadow: 0 1px 2px #0000001f;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.motion-knob svg { width: 11px; height: 11px; display: block; transform-origin: 50% 92%; transition: opacity .2s ease; }
+.motion-toggle[aria-checked="true"] .motion-track { background: var(--switch-on); border-color: var(--switch-on-line); }
+.motion-toggle[aria-checked="true"] .motion-knob { transform: translateX(15px); }
+.motion-toggle[aria-checked="true"] .motion-knob svg { animation: knob-leaf 3.4s ease-in-out infinite; }
+.motion-toggle[aria-checked="false"] .motion-knob svg { opacity: .4; }
+@keyframes knob-leaf { 50% { transform: rotate(12deg); } }
+.motion-text { font-size: 11px; letter-spacing: .5px; color: var(--muted); transition: color .2s ease; }
+.motion-toggle[aria-checked="false"] .motion-text { color: var(--faint); }
+
+/* ============================================================
+   6. 时钟
+   ============================================================ */
+
+.dayclock { justify-self: center; display: flex; flex-direction: column; align-items: center; line-height: 1; padding-top: 1px; }
+.clock-bud { position: relative; width: 28px; height: 7px; margin-bottom: 3px; }
+.clock-bud i {
+  position: absolute; left: 12px; bottom: 0; width: 13px; height: 6px;
+  border-radius: 100% 0 100% 0; background: var(--bud-a);
+  transform-origin: 1px 6px; transform: rotate(-20deg);
+  animation: bud-sway 4.6s ease-in-out infinite;
+}
+/* 第二片芽叶：镜像后要单独一套关键帧，否则 scaleX(-1) 会被关键帧里的 transform 顶掉 */
+.clock-bud i + i { left: 15px; background: var(--bud-b); transform: scaleX(-1) rotate(-20deg); animation: bud-sway-flip 4.6s ease-in-out -2.3s infinite; }
+@keyframes bud-sway { 50% { transform: rotate(-34deg); } }
+@keyframes bud-sway-flip { 50% { transform: scaleX(-1) rotate(-34deg); } }
+.clock-face { display: flex; align-items: baseline; gap: 3px; }
+#clock {
+  font-size: 28px; font-weight: 500; color: var(--ink-2); letter-spacing: 1.2px;
+  font-variant-numeric: tabular-nums;
+}
+#clock::after { content: ":"; margin-left: 1px; color: var(--green-soft); animation: colon-pulse 2s steps(1, end) infinite; }
+@keyframes colon-pulse { 50% { opacity: .25; } }
+#clock-seconds {
+  display: inline-block; min-width: 14px; font-size: 10px; color: var(--muted-2);
+  font-variant-numeric: tabular-nums; letter-spacing: .5px;
+}
+.clock-phase { margin-top: 5px; font-size: 10px; color: var(--muted-2); letter-spacing: 2.6px; }
+
+/* ============================================================
+   7. 欢迎区
+   ============================================================ */
+
+.welcome { margin: 18px 0 14px; text-align: center; }
+.eyebrow { font-size: 12px !important; color: var(--muted-2) !important; letter-spacing: 2px; margin: 0; }
+.welcome h1 { font-size: 27px; font-weight: 500; letter-spacing: 3px; margin: 5px 0 5px; }
+.welcome p { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* ============================================================
+   8. 搜索框
+   ============================================================ */
+
+.search {
+  display: flex; align-items: center; gap: 12px;
+  width: min(620px, 100%); margin: 0 auto 22px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 28px;
+  padding: 6px 7px 6px 20px;
+  box-shadow: var(--shadow-search);
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.search:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--tint-2); }
+.search svg { width: 20px; height: 20px; fill: none; stroke: var(--icon); stroke-width: 1.7; flex: none; }
+.search input {
+  width: 100%; border: 0; outline: 0; background: transparent;
+  color: var(--ink); font-size: 14px; padding: 8px 0;
+}
+.search input::placeholder { color: var(--faint); }
+.search button { border: 0; background: var(--accent); color: var(--on-accent); border-radius: 20px; padding: 9px 20px; font-size: 13px; white-space: nowrap; writing-mode: horizontal-tb; }
+.search button:hover { background: var(--accent-2); }
+
+/* ============================================================
+   9. 动态信息：今日/年进度 + 每日金句
+   ============================================================ */
+
+.pulse {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: min(620px, 100%); margin: -6px auto 16px; padding: 0 6px;
+  font-size: 11px; color: var(--muted);
+}
+.pulse-progress { display: flex; align-items: center; gap: 16px; flex: none; }
+.pulse-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pulse-item b { font-weight: 500; color: var(--green); font-variant-numeric: tabular-nums; }
+.track { display: inline-block; width: 44px; height: 5px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 5px; background: var(--bar-a); transition: width .4s ease; }
+.pulse-item:nth-child(2) .fill { background: var(--bar-warm); }
+.quote {
+  max-width: 60%; border: 0; background: transparent; padding: 0; color: var(--muted);
+  font-size: 12px; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  transition: color .15s ease;
+}
+.quote:hover { color: var(--ink-2); }
+.quote::after { content: " ↻"; color: var(--leaf-accent); }
+
+/* ============================================================
+   10. 迷你相册
+   ============================================================ */
+
+.media-mini {
+  position: fixed; top: 58px; right: 18px; z-index: 5;
+  width: 136px; padding: 0;
+  border: 0; background: transparent; border-radius: 14px;
+  opacity: 0; pointer-events: none;
+  transition: width .22s ease, opacity .15s ease;
+}
+.media-mini.ready { opacity: 1; pointer-events: auto; }
+
+.mini-view {
+  position: relative;
+  width: 100%; height: 92px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border-radius: 14px;
+  /* 轻微投影 + 一圈内白边，让它像一张小相片，而不是一个方块 */
+  box-shadow: var(--shadow-photo);
+  transition: box-shadow .2s ease;
+}
+.media-mini:hover .mini-view { box-shadow: var(--shadow-photo-hover); }
+
+/* 媒体统一吃满容器：小图用 cover 满格更好看，展开用 contain 不裁内容。
+   只写 max-width/max-height 是错的——那样元素只会缩、永远不会放大，
+   16:9 视频会一直停在自身尺寸（之前那段“视频不够大”就是这么来的）。 */
+.mini-view img, .mini-view video {
+  width: 100%; height: 100%; display: block;
+  object-fit: cover; border-radius: 14px;
+}
+
+/* 计数：未展开时是压在图上的小角标，展开后挪到进度条右边，不挡画面 */
+#media-counter {
+  position: absolute; right: 6px; bottom: 6px;
+  padding: 1px 5px; border-radius: 7px;
+  background: var(--photo-bg); color: var(--photo-ink);
+  font-size: 10px; letter-spacing: .3px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.media-mini #media-range { display: none; }
+
+/* 展开态：窗口尺寸由 JS 按媒体比例算好（--media-w / --media-h），
+   不再固定 86vw×88vh —— 那样 16:9 视频四周全是空白。
+   锚点仍钉右上角、只向左下生长，否则会从鼠标底下跑掉触发抖动。 */
+.media-mini.zoomed {
+  width: var(--media-w, 96vw);
+  top: 10px; right: 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  background: transparent; backdrop-filter: none;
+  border-radius: 0; box-shadow: none; padding: 0;
+  contain: layout paint;
+}
+
+/* 展开时让开右下角操作坞，滑条与计数才不会被压住 */
+body:has(.media-mini.zoomed) .dock { opacity: 0; pointer-events: none; }
+.media-mini.zoomed .mini-view {
+  grid-column: 1 / -1;
+  width: 100%; height: var(--media-h, 70vh);
+  border-radius: 10px; box-shadow: none;
+  overflow: hidden;
+}
+.media-mini.zoomed .mini-view img,
+.media-mini.zoomed .mini-view video {
+  width: 100%; height: 100%;
+  object-fit: contain; border-radius: 10px; cursor: zoom-in;
+}
+.media-mini.zoomed #media-range { display: block; grid-column: 1; }
+.media-mini.zoomed #media-counter {
+  position: static; grid-column: 2;
+  background: transparent; padding: 1px 0;
+}
+
+/* 进度条：4px 圆角轨道 + 已读段填色 + 带白边的小圆点 */
+#media-range {
+  --progress: 0%;
+  display: block; width: 100%; height: 14px; margin: 0; padding: 0;
+  cursor: pointer; background: transparent;
+  -webkit-appearance: none; appearance: none;
+}
+#media-range::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--bar-a) 0, var(--bar-a) var(--progress), var(--bar-b) var(--progress), var(--bar-b) 100%);
+  transition: background .12s linear;
+}
+#media-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 12px; height: 12px; margin-top: -4px; border-radius: 50%;
+  background: var(--surface); border: 2.5px solid var(--green-soft);
+  box-shadow: 0 1px 3px #00000033;
+  transition: transform .18s ease, border-color .18s ease;
+}
+#media-range:hover::-webkit-slider-thumb { transform: scale(1.15); border-color: var(--green); }
+#media-range:active::-webkit-slider-thumb { transform: scale(1.25); }
+#media-range::-moz-range-track { height: 4px; border-radius: 999px; background: var(--bar-b); }
+#media-range::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--bar-a); }
+#media-range::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--green-soft);
+}
+@media (max-width: 800px) {
+  .pulse { max-width: 100%; }
+  .media-mini { width: 190px; top: 54px; right: 10px; }
+  .mini-view { height: 112px; }
+}
+
+/* ============================================================
+   11. 入口卡片
+   ============================================================ */
+
+.link-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.group {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--line); background: var(--card); border-radius: 18px;
+  padding: 16px 15px 12px; min-width: 0;
+  box-shadow: var(--shadow-card);
+  animation: card-in .55s ease both;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.group:nth-child(2) { background: var(--card-warm); animation-delay: .06s; }
+.group:nth-child(3) { animation-delay: .12s; }
+.group:nth-child(4) { background: var(--card-warm); animation-delay: .18s; }
+.group::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+  background: linear-gradient(90deg, var(--edge-a), var(--edge-b));
+}
+.group::after {
+  content: ""; position: absolute; right: -9px; bottom: -8px;
+  width: 46px; height: 24px; border-radius: 100% 0 100% 0;
+  background: var(--leaf-a); transform: rotate(-28deg);
+  opacity: .8; pointer-events: none;
+}
+.group:nth-child(2)::after { background: var(--leaf-b); }
+.group:nth-child(4)::after { background: var(--leaf-c); }
+.group:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); border-color: var(--green-soft); }
+.group-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; margin: 0 0 11px; color: var(--ink-3); position: relative; z-index: 1; }
+.group-title::before {
+  content: ""; width: 7px; height: 13px; border-radius: 90% 10% 80% 20%;
+  background: var(--green-soft); transform: rotate(25deg);
+}
+/* 分组卡片固定只露 4 条链接，多出来的在卡内滚轮滚动。
+   这样卡片高度由行数封顶、不随链接条数变化 —— 加网站不会把整排卡片撑高。
+     --row-h   单条链接实测高度（7px 上 + 7px 下 padding + 21px 行高）
+     --visible 露出几条，改这一个数就能调卡片高低
+   改字号或 .site-link 的 padding 时，--row-h 要跟着改，否则最后一条会被切一半。 */
+.group-links {
+  --row-h: 35px;
+  --row-gap: 2px;
+  --visible: 4;
+  display: flex; flex-direction: column; gap: var(--row-gap);
+  position: relative; z-index: 1;
+  max-height: calc(var(--visible) * var(--row-h) + (var(--visible) - 1) * var(--row-gap));
+  overflow-y: auto;
+  overflow-x: hidden;             /* 只写 overflow-y 时，另一轴会被规范算成 auto —— 会长出一条横向滚动条 */
+  overscroll-behavior: contain;   /* 滚到底不要把整页带着滚 */
+  scrollbar-gutter: stable;       /* 有滚动条的那张卡不要让内容左移，四张才对得齐 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.group-links::-webkit-scrollbar { width: 4px; }
+.group-links::-webkit-scrollbar-track { background: transparent; }
+.group-links::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+.group:hover .group-links { scrollbar-color: var(--green-soft) transparent; }
+.group:hover .group-links::-webkit-scrollbar-thumb { background: var(--green-soft); }
+.site-link {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--ink); font-size: 13px;
+  padding: 7px 6px; border-radius: 9px; overflow: hidden; white-space: nowrap;
+  flex: none;   /* 卡片限高后，链接不许被压扁 —— 要溢出才能滚动 */
+  transition: background .15s ease, transform .15s ease;
+}
+.site-link:hover { background: var(--tint-3); transform: translateX(2px); }
+.site-link span { overflow: hidden; text-overflow: ellipsis; }
+.site-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 27px; height: 27px; flex: none;
+  background: var(--chip); border: 1px solid var(--chip-line); border-radius: 9px;
+  color: var(--chip-ink); font-size: 12px;
+  transition: transform .18s ease;
+}
+.site-link:hover .site-icon { transform: rotate(-7deg) scale(1.06); }
+.site-link:nth-child(2n) .site-icon { background: var(--chip-warm); border-color: var(--chip-warm-line); color: var(--chip-warm-ink); }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* 内置 SVG 图标：按 href 匹配，零网络请求；自定义网址仍用首字 */
+.site-link[href*="deepseek"] .site-icon,
+.site-link[href*="chatgpt"] .site-icon,
+.site-link[href*="qianwen"] .site-icon,
+.site-link[href*="lzu.edu.cn"] .site-icon,
+.site-link[href*="cpipc"] .site-icon,
+.site-link[href*="embodied-interview"] .site-icon,
+.site-link[href*="outlook"] .site-icon,
+.site-link[href*="github.com"] .site-icon,
+.site-link[href*="greasyfork.org"] .site-icon,
+.site-link[href*="fanyi.sogou.com"] .site-icon,
+.site-link[href*="pan.quark.cn"] .site-icon,
+.site-link[href*="bilibili"] .site-icon,
+.site-link[href*="bing.com"] .site-icon,
+.site-link[href*="google.com"] .site-icon {
+  font-size: 0; border-color: transparent;
+  background-position: center; background-repeat: no-repeat; background-size: 26px 26px;
+}
+.site-link[href*="deepseek"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234D6BFE'/%3E%3Cpath d='M8 20c4 3 12 3 16-2-1 7-10 10-16 5z' fill='white'/%3E%3Ccircle cx='20' cy='11' r='2' fill='white'/%3E%3C/svg%3E");
+}
+.site-link[href*="chatgpt"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310A37F'/%3E%3Cg fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M16 8v16M9 12l14 8M23 12L9 20'/%3E%3C/g%3E%3C/svg%3E");
+}
+.site-link[href*="qianwen"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237B61D6'/%3E%3Ccircle cx='15' cy='15' r='6' fill='none' stroke='white' stroke-width='2.6'/%3E%3Cpath d='M19 19l5 5' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.site-link[href*="lzu.edu.cn"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232E7D4F'/%3E%3Cpath d='M7 11l9-3 9 3v10l-9 4-9-4z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 9v15' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+.site-link[href*="cpipc"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23D4892E'/%3E%3Cpath d='M11 9h10v14l-5-3-5 3z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M14 13h4M14 16h4' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+.site-link[href*="embodied-interview"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233F8C8C'/%3E%3Crect x='8' y='10' width='16' height='13' rx='4' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='13' cy='16' r='1.8' fill='white'/%3E%3Ccircle cx='19' cy='16' r='1.8' fill='white'/%3E%3Cpath d='M16 10V6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.site-link[href*="outlook"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F6CBD'/%3E%3Crect x='7' y='9' width='18' height='14' rx='3' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M8 11l8 6 8-6' fill='none' stroke='white' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+.site-link[href*="github.com"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2324292F'/%3E%3Cpath d='M12 23c-4 1-4-2-6-2m12 5v-3c0-2 .2-3-1-4 3-.4 6-1.5 6-7-1.5-1-2-1-2-2 0-2 0-3 .2-4-2 0-4 1.6-4.2 4-1.5-.8-3-1-5 0-.2-2.4-2.2-4-4.2-4 .2 1 .2 2 0 4-1 1-2 1-3 2 0 5.5 3 6.6 6 7-1 1-1 2-1 4v3' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Greasy Fork：绿底 + 白色花括号，脚本站点的通用符号 */
+.site-link[href*="greasyfork.org"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234C9A5C'/%3E%3Cpath d='M12 10c-3 0-3 3-3 6s0 6-3 6M20 10c3 0 3 3 3 6s0 6 3 6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* 搜狗翻译：蓝底 + 白色「文 / A」，跟其他站点图标同一套画法 */
+.site-link[href*="fanyi.sogou.com"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232F7DE1'/%3E%3Cpath d='M6 12h11M11.5 9.5v6M8 18c2.2 2 4.8 2 7 0' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='m18 22 3.5-9 3.5 9M19.4 19h4.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.site-link[href*="pan.quark.cn"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FF7A1A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2' fill='white'/%3E%3C/svg%3E");
+}
+.site-link[href*="bilibili"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FB7299'/%3E%3Crect x='7' y='9' width='18' height='14' rx='4' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M11 6l4 3M21 6l-4 3' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='16' r='1.6' fill='white'/%3E%3Ccircle cx='19' cy='16' r='1.6' fill='white'/%3E%3C/svg%3E");
+}
+.site-link[href*="bing.com"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2300809D'/%3E%3Cpath d='M11 8l4 2v11l7-4-3-2-4 2v-9z' fill='white'/%3E%3C/svg%3E");
+}
+.site-link[href*="google.com"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='white'/%3E%3Cpath d='M24 16a8 8 0 1 1-3-6.2' fill='none' stroke='%234285F4' stroke-width='3'/%3E%3Cpath d='M21 16a5 5 0 1 1-2-4' fill='none' stroke='%23EA4335' stroke-width='2.4'/%3E%3C/svg%3E");
+}
+
+/* ---------- 文献检索 ----------
+   这一组必须排在 [href*="google.com"] 之后：scholar.google.com 同时命中上面那条，
+   两者特异性相同，CSS 里后写的就是赢家 —— 挪到前面会被 Google 图标顶掉。
+   新增检索站：在这里加一行选择器（reset 块 + 图案块各一条），颜色取站点品牌色。 */
+.site-link[href*="scholar.google"] .site-icon,
+.site-link[href*="cnki.net"] .site-icon,
+.site-link[href*="pubmed.ncbi"] .site-icon,
+.site-link[href*="arxiv.org"] .site-icon,
+.site-link[href*="webofscience"] .site-icon,
+.site-link[href*="semanticscholar"] .site-icon,
+.site-link[href*="dblp.org"] .site-icon,
+.site-link[href*="ieeexplore"] .site-icon,
+.site-link[href*="link.springer"] .site-icon,
+.site-link[href*="cvpr"] .site-icon,
+.site-link[href*="miccai"] .site-icon,
+.site-link[href*="medical-image-analysis"] .site-icon {
+  font-size: 0; border-color: transparent;
+  background-position: center; background-repeat: no-repeat; background-size: 26px 26px;
+}
+/* 谷歌学术：学士帽。帽檐要明显宽于帽身，否则读成"杯子" */
+.site-link[href*="scholar.google"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234285F4'/%3E%3Cpath d='M16 7.4l11.4 5.4L16 18.2 4.6 12.8z' fill='white'/%3E%3Cpath d='M10.6 15.4v3.6c0 2.4 10.8 2.4 10.8 0v-3.6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M26.6 14.2v5.8' stroke='white' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='26.6' cy='21.4' r='1.7' fill='white'/%3E%3C/svg%3E");
+}
+/* 知网：放大镜 —— 国内检索里最常被当成"入口"的那一个符号 */
+.site-link[href*="cnki.net"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23005BAC'/%3E%3Ccircle cx='14.6' cy='14.6' r='5.2' fill='none' stroke='white' stroke-width='2.2'/%3E%3Cpath d='M18.6 18.6l4.6 4.6' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* PubMed：医学十字 */
+.site-link[href*="pubmed.ncbi"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232C7A5B'/%3E%3Cpath d='M16 9.4v13.2M9.4 16h13.2' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* arXiv：折角文稿（预印本） */
+.site-link[href*="arxiv.org"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23B31B1B'/%3E%3Cpath d='M11.2 8h6.2L22 12.6V23a1.4 1.4 0 0 1-1.4 1.4H11.2A1.4 1.4 0 0 1 9.8 23V9.4A1.4 1.4 0 0 1 11.2 8z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M17.2 8.2v4.6h4.6' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Web of Science：引用网络。中心点连三个外围点 —— 只连三角线会读成字母 A */
+.site-link[href*="webofscience"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2312556E'/%3E%3Cpath d='M16 16l0-6.4M16 16l-5.6 4.4M16 16l5.6 4.4' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='white'/%3E%3Ccircle cx='16' cy='8.2' r='2.2' fill='white'/%3E%3Ccircle cx='9.4' cy='21.4' r='2.2' fill='white'/%3E%3Ccircle cx='22.6' cy='21.4' r='2.2' fill='white'/%3E%3C/svg%3E");
+}
+/* Semantic Scholar：摊开的书 */
+.site-link[href*="semanticscholar"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236C4BB6'/%3E%3Cpath d='M16 12.2c-1.9-1.6-4.2-2.4-6.8-2.6v12.8c2.6.2 4.9 1 6.8 2.6 1.9-1.6 4.2-2.4 6.8-2.6V9.6c-2.6.2-4.9 1-6.8 2.6z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 12.4v12.6' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+/* DBLP：书目清单（圆点 + 条目）—— 会议论文索引，靠"列表感"而不是首字母 */
+.site-link[href*="dblp.org"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314507A'/%3E%3Cpath d='M13.6 11h8.4M13.6 16h8.4M13.6 21h8.4' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='11' r='1.7' fill='white'/%3E%3Ccircle cx='10' cy='16' r='1.7' fill='white'/%3E%3Ccircle cx='10' cy='21' r='1.7' fill='white'/%3E%3C/svg%3E");
+}
+/* IEEE Xplore：闪电 —— 电气电子的通用符号 */
+.site-link[href*="ieeexplore"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2300629B'/%3E%3Cpath d='M18.4 7.5l-7 9.6h4.4L14.2 24.5l7.6-10.6h-4.5z' fill='white'/%3E%3C/svg%3E");
+}
+/* SpringerLink：S 形弧线，取品牌首字母而不写整串字 */
+.site-link[href*="link.springer"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231B5E4B'/%3E%3Cpath d='M20.4 11.2c-1.4-1.8-3.6-2.6-5.6-2.1-2.2.5-3.2 2.9-1.6 4.5 1.6 1.6 5.2 1 6.4 2.7 1.2 1.7-.4 3.9-2.9 4.1-1.9.2-3.7-.7-4.7-2' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* CVPR：眼睛（视觉）—— 中心实心瞳，和 MedIA 的同心环区分开 */
+.site-link[href*="cvpr"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231B4F8A'/%3E%3Cpath d='M7.5 16c3.5-5.6 13.5-5.6 17 0-3.5 5.6-13.5 5.6-17 0z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3' fill='white'/%3E%3C/svg%3E");
+}
+/* MICCAI：心电波形 —— 医学 + 计算，避开又一个十字 */
+.site-link[href*="miccai"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23C1462E'/%3E%3Cpath d='M7.5 17h3.4l2.2-6.2 3.5 12.4 2.4-8.4 1.7 2.2h3.2' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* MedIA：扫描环 + 层切线（断层切片）。别用同心椭圆 —— 缩到 26px 会读成第二只眼睛，和 CVPR 撞 */
+.site-link[href*="medical-image-analysis"] .site-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232A6F79'/%3E%3Ccircle cx='16' cy='16' r='8.2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M10.4 13.2h11.2M10 16h12M10.4 18.8h11.2' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   12. 弹窗
+   ============================================================ */
+
+.panel {
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line-strong);
+  border-radius: 18px; padding: 26px; width: min(540px, calc(100% - 32px));
+  max-height: min(86vh, 780px); overflow-y: auto;
+  box-shadow: var(--shadow-panel);
+}
+.panel::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.panel h2 { font-size: 18px; font-weight: 500; margin: 0; }
+.close-button { border: 0; background: var(--tint-2); border-radius: 50%; width: 30px; height: 30px; color: var(--chip-ink); font-size: 21px; line-height: 1; }
+.shortcut-list > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
+.shortcut-list > div:last-child { border: 0; }
+.shortcut-list h3 { font-size: 11px; font-weight: 400; color: var(--green); letter-spacing: 1.2px; margin: 16px 0 2px; }
+.shortcut-list h3:first-child { margin-top: 0; }
+kbd { font-family: inherit; font-size: 11px; white-space: nowrap; background: var(--tint-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px; color: var(--chip-ink); }
+.hint { font-size: 12px; line-height: 1.8; color: var(--muted); margin: 18px 0 0; }
+/* 清理完成的提示条：贴着左下角胶囊上方冒出来，4.5 秒后淡出 */
+.clear-toast {
+  position: fixed; left: 18px; bottom: 56px; z-index: 7;
+  max-width: min(380px, calc(100% - 36px));
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); color: var(--ink);
+  font-size: 12px; line-height: 1.7; box-shadow: var(--shadow-card-hover);
+  opacity: 0; transform: translateY(6px); pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.clear-toast.show { opacity: 1; transform: none; }
+
+/* 用双类名提高优先级，压过 .seg 的 inline-flex，四个预设才会等宽铺满 */
+.seg.clear-range { display: flex; width: 100%; margin: 10px 0 0; }
+.seg.clear-range .seg-item { flex: 1; padding: 6px 4px; white-space: nowrap; }
+.clear-options { display: grid; gap: 0; margin-top: 8px; }
+.clear-options label { display: flex; align-items: center; gap: 9px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; color: var(--ink); }
+.clear-options label:last-child { border-bottom: 0; }
+.clear-options input { width: 14px; height: 14px; flex: none; accent-color: var(--green); cursor: pointer; }
+.clear-options small { margin-left: auto; font-size: 11px; color: var(--muted-2); text-align: right; }
+.settings-panel { width: min(680px, calc(100% - 32px)); }
+.setting-label { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; margin: 18px 0 8px; }
+.setting-label span { font-size: 11px; color: var(--muted); }
+select { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 6px 10px; }
+#editor { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#editor label { font-size: 12px; color: var(--muted); }
+#editor textarea { display: block; width: 100%; min-height: 86px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px; font-size: 12px; line-height: 1.8; margin-top: 6px; outline: 0; }
+#editor textarea:focus { border-color: var(--green); }
+.settings-actions { display: flex; justify-content: space-between; margin-top: 24px; }
+.primary-button, .secondary-button { border-radius: 9px; padding: 9px 18px; font-size: 13px; }
+.primary-button { border: 1px solid var(--green); background: var(--accent); color: var(--on-accent); }
+.secondary-button { border: 1px solid var(--line); background: transparent; color: var(--muted); }
+
+/* ============================================================
+   13. 主题选择器
+   ------------------------------------------------------------
+   按钮由 js/theme.js 按注册表生成；这里只负责长相。
+   新增主题：在文件末尾补一行 [data-theme-id="x"] 给小色卡。
+   ============================================================ */
+
+.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--tint); border: 1px solid var(--line-soft); border-radius: 12px; }
+.seg-item { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 14px; border-radius: 9px; transition: background .18s ease, color .18s ease; }
+.seg-item[aria-pressed="true"] { background: var(--paper); color: var(--ink-2); box-shadow: var(--shadow-card); }
+
+.theme-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.theme-card {
+  display: grid; gap: 3px; justify-items: start;
+  padding: 9px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--paper); text-align: left;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.theme-card:hover { transform: translateY(-2px); }
+.theme-card[aria-pressed="true"] { border-color: var(--green); box-shadow: 0 0 0 2px var(--tint-2); }
+.theme-swatch {
+  position: relative; display: block; width: 100%; height: 34px;
+  border-radius: 9px; border: 1px solid var(--line-soft);
+  background: var(--sw-bg, var(--bg)); overflow: hidden;
+}
+.theme-swatch i { position: absolute; left: 8px; bottom: 8px; width: 28px; height: 6px; border-radius: 999px; background: var(--sw-ink, var(--green)); }
+.theme-name { font-size: 12.5px; color: var(--ink); }
+.theme-sub { font-size: 11px; color: var(--muted-2); }
+
+/* 每个主题的小色卡：底色 + 一条主色 */
+[data-theme-id="sprout"] { --sw-bg: #f4f8eb; --sw-ink: #6c9466; }
+[data-theme-id="mist"] { --sw-bg: #edf1ee; --sw-ink: #6f8477; }
+[data-theme-id="dusk"] { --sw-bg: #1b221f; --sw-ink: #9cc47c; }
+
+/* ============================================================
+   14. 动效总开关与响应式
+   ============================================================ */
+
+/* 动效总开关：body.no-motion 冻结整页动画。
+   系统「减少动态效果」不走媒体查询，改由 app.js 在启动时映射成 no-motion，
+   这样主页上的小开关才能反过来把动效打开。 */
+body.no-motion *,
+body.no-motion *::before,
+body.no-motion *::after { animation: none !important; }
+body.no-motion .group { opacity: 1; transform: none; }
+
+@media (min-width: 1500px) {
+  .welcome { margin-top: 20px; }
+  .home { padding-top: 24px; }
+  .group { padding: 18px 18px 14px; }
+}
+@media (max-height: 800px) {
+  .home { padding-top: 12px; }
+  .welcome { margin: 12px 0 10px; }
+  .welcome h1 { font-size: 24px; margin: 4px 0; }
+  .search { margin-bottom: 12px; }
+  .pulse { margin-bottom: 12px; }
+  .group { padding: 12px 13px 9px; }
+  .group-title { margin-bottom: 7px; }
+  .site-link { padding: 5px 6px; }
+  .site-icon { width: 25px; height: 25px; }
+}
+@media (max-width: 800px) {
+  .home { width: calc(100% - 32px); padding-top: 14px; }
+  .brand small { display: none; }
+  .topbar { gap: 10px; }
+  .header-actions { gap: 0; padding: 2px 4px; }
+  .dock { right: 10px; bottom: 10px; }
+  .dock-left { left: 10px; bottom: 10px; }
+  .link-groups { grid-template-columns: 1fr 1fr; }
+  .welcome { margin-top: 18px; }
+  .garden { opacity: calc(var(--garden-opacity) * .7); }
+}
+@media (max-width: 480px) {
+  .link-groups { grid-template-columns: 1fr; }
+  .group { padding: 12px 16px; }
+  .group-links { display: grid; grid-template-columns: 1fr 1fr; }
+  .welcome h1 { font-size: 24px; }
+  .search button { padding: 8px 14px; }
+  .brand { font-size: 17px; gap: 7px; }
+  .brand-leaf { width: 28px; height: 28px; }
+  .brand-leaf svg { width: 22px; height: 22px; }
+  #clock { font-size: 22px; }
+  #clock-seconds, .clock-phase { display: none; }
+  .clock-bud { opacity: .8; }
+  .dock-pill { font-size: 11.5px; padding: 7px 11px; gap: 5px; }
+  #editor { grid-template-columns: 1fr; }
+  .theme-picker { grid-template-columns: 1fr; }
+  .clear-options small { display: none; }
+  .shortcut-list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
+}

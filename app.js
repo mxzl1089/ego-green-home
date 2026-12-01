@@ -1,165 +1,125 @@
-const DEFAULT_GROUPS = [
-  { title: "AI 助手", links: [
-    { name: "DeepSeek", url: "https://chat.deepseek.com/" },
-    { name: "ChatGPT", url: "https://chatgpt.com/" },
-    { name: "千问", url: "https://www.qianwen.com/" }
-  ] },
-  { title: "科研学习", links: [
-    { name: "兰州大学", url: "https://my.lzu.edu.cn/" },
-    { name: "研创赛", url: "https://cpipc.acge.org.cn/cw/hp/4" },
-    { name: "具身面试", url: "https://winstonjq.github.io/embodied-interview-qa/interviews/01_basics.html" }
-  ] },
-  { title: "工具资料", links: [
-    { name: "Outlook 邮箱", url: "https://outlook.live.com/mail/0/" },
-    { name: "GitHub", url: "https://github.com/" },
-    { name: "夸克网盘", url: "https://pan.quark.cn/" }
-  ] },
-  { title: "放松一下", links: [
-    { name: "B站", url: "https://www.bilibili.com/" },
-    { name: "必应", url: "https://cn.bing.com/" },
-    { name: "Google", url: "https://www.google.com/" }
-  ] }
-];
-const ENGINES = {
-  bing: "https://cn.bing.com/search?q=",
-  baidu: "https://www.baidu.com/s?wd=",
-  google: "https://www.google.com/search?q="
-};
-const cloneDefaults = () => JSON.parse(JSON.stringify(DEFAULT_GROUPS));
-let state = { engine: "bing", groups: cloneDefaults() };
-const $ = (selector) => document.querySelector(selector);
+/* 入口：只做装配，不写业务逻辑。
+   各模块职责：
+     clock.js   时钟与今日进度
+     quotes.js  每日一句
+     motion.js  动效总开关（其他模块用它查询状态）
+     theme.js   主题：手动切换 / 按时间自动切换
+     clear.js   左下角清除浏览数据（二次确认，范围收窄）
+     album.js   右上角相册
+     links.js   快捷入口 + 设置面板 + 搜索地址解析
+     store.js   存储读写
+     config.js  默认数据与可调参数  */
 
-function updateClock() {
-  const now = new Date();
-  $("#clock").textContent = now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-  $("#date").textContent = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
-  const hour = now.getHours();
-  $("#greeting").textContent = hour < 6 ? "夜深了" : hour < 11 ? "早上好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+import { $, $$ } from "./js/dom.js";
+import { initClock } from "./js/clock.js";
+import { initMotion } from "./js/motion.js";
+import { initQuotes } from "./js/quotes.js";
+import { initAlbum } from "./js/album.js";
+import { initTheme } from "./js/theme.js";
+import { initClear } from "./js/clear.js";
+import {
+  loadSettings, renderEditor, resetSettings, resolveTarget, saveSettings
+} from "./js/links.js";
+
+function openDialog(selector) {
+  const dialog = $(selector);
+  if (dialog && !dialog.open) dialog.showModal();
 }
 
-function validUrl(value) {
-  try {
-    const url = new URL(value);
-    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-function renderLinks() {
-  const container = $("#links");
-  container.replaceChildren();
-  state.groups.forEach((group) => {
-    const section = document.createElement("section");
-    section.className = "group";
-    const title = document.createElement("h2");
-    title.className = "group-title";
-    title.textContent = group.title;
-    const links = document.createElement("div");
-    links.className = "group-links";
-    group.links.forEach((link) => {
-      const url = validUrl(link.url);
-      if (!url) return;
-      const anchor = document.createElement("a");
-      anchor.className = "site-link";
-      anchor.href = url;
-      anchor.title = link.name;
-      const icon = document.createElement("span");
-      icon.className = "site-icon";
-      icon.textContent = [...link.name][0] || "·";
-      const text = document.createElement("span");
-      text.textContent = link.name;
-      anchor.append(icon, text);
-      links.append(anchor);
-    });
-    section.append(title, links);
-    container.append(section);
+function initSearch() {
+  const form = $("#search-form");
+  if (!form) return;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const query = $("#search-input").value.trim();
+    if (query) location.href = resolveTarget(query);
   });
 }
 
-function openDialog(id) {
-  const dialog = $(id);
-  if (!dialog.open) dialog.showModal();
-}
+function initDialogs() {
+  $$(".close-button").forEach((button) => {
+    button.addEventListener("click", () => button.closest("dialog")?.close());
+  });
 
-function renderEditor() {
-  $("#engine").value = state.engine;
-  const editor = $("#editor");
-  editor.replaceChildren();
-  state.groups.forEach((group, index) => {
-    const label = document.createElement("label");
-    label.textContent = group.title;
-    const textarea = document.createElement("textarea");
-    textarea.dataset.group = index;
-    textarea.value = group.links.map((link) => `${link.name} | ${link.url}`).join("\n");
-    textarea.spellcheck = false;
-    label.append(textarea);
-    editor.append(label);
+  $$("dialog").forEach((dialog) => {
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      const outside = event.clientX < rect.left || event.clientX > rect.right
+        || event.clientY < rect.top || event.clientY > rect.bottom;
+      if (outside) dialog.close();
+    });
+  });
+
+  $("#shortcuts-button")?.addEventListener("click", () => openDialog("#shortcuts-dialog"));
+
+  $("#settings-button")?.addEventListener("click", () => {
+    renderEditor();
+    const status = $("#save-status");
+    if (status) status.textContent = "";
+    openDialog("#settings-dialog");
+  });
+
+  $("#save-button")?.addEventListener("click", async () => {
+    const result = await saveSettings();
+    const status = $("#save-status");
+    if (status) status.textContent = result.message;
+  });
+
+  $("#reset-button")?.addEventListener("click", async () => {
+    const result = await resetSettings();
+    const status = $("#save-status");
+    if (status) status.textContent = result.message;
   });
 }
 
-async function loadSettings() {
-  try {
-    const saved = await chrome.storage.local.get("greenHomeSettings");
-    if (saved.greenHomeSettings) {
-      const settings = saved.greenHomeSettings;
-      if (ENGINES[settings.engine] && Array.isArray(settings.groups)) state = settings;
-    }
-  } catch (error) {
-    console.info("使用本地默认配置", error);
-  }
-  renderLinks();
-  renderEditor();
+/* 右下角胶囊：一颗按钮 + 一个菜单。
+   菜单项的点击行为仍由各自的模块按 id 绑定，这里只负责开关，不掺业务。 */
+function initDock() {
+  const pill = $("#dock-pill");
+  const menu = $("#dock-menu");
+  if (!pill || !menu) return;
+
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    pill.setAttribute("aria-expanded", String(open));
+  };
+
+  pill.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setOpen(menu.hidden);
+  });
+
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("button")) setOpen(false);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!menu.hidden && !menu.contains(event.target) && !pill.contains(event.target)) setOpen(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) setOpen(false);
+  });
 }
 
-$("#search-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const query = $("#search-input").value.trim();
-  if (!query) return;
-  const directUrl = /^(https?:\/\/|localhost|127\.0\.0\.1)/i.test(query) ? query : /^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(query) ? `https://${query}` : null;
-  location.href = directUrl || `${ENGINES[state.engine]}${encodeURIComponent(query)}`;
-});
-$("#shortcuts-button").addEventListener("click", () => openDialog("#shortcuts-dialog"));
-$("#settings-button").addEventListener("click", () => {
-  renderEditor();
-  $("#save-status").textContent = "";
-  openDialog("#settings-dialog");
-});
-document.querySelectorAll(".close-button").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
-document.querySelectorAll("dialog").forEach((dialog) => dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) {
-    const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-  }
-}));
-$("#save-button").addEventListener("click", async () => {
-  const groups = cloneDefaults();
-  try {
-    document.querySelectorAll("#editor textarea").forEach((textarea) => {
-      const index = Number(textarea.dataset.group);
-      const links = textarea.value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
-        const [name, ...rest] = line.split("|");
-        const url = validUrl(rest.join("|").trim());
-        if (!name.trim() || !url) throw new Error(`“${groups[index].title}”中有无效行：${line}`);
-        return { name: name.trim().slice(0, 20), url };
-      });
-      groups[index].links = links;
-    });
-    state = { engine: $("#engine").value, groups };
-    await chrome.storage.local.set({ greenHomeSettings: state });
-    renderLinks();
-    $("#save-status").textContent = "已保存。新标签页会使用这套配置。";
-  } catch (error) {
-    $("#save-status").textContent = error.message || "保存失败，请检查配置。";
-  }
-});
-$("#reset-button").addEventListener("click", async () => {
-  state = { engine: "bing", groups: cloneDefaults() };
-  await chrome.storage.local.set({ greenHomeSettings: state });
-  renderLinks();
-  renderEditor();
-  $("#save-status").textContent = "已恢复默认入口。";
-});
-updateClock();
-setInterval(updateClock, 30000);
-loadSettings();
+/* 一个模块失败不该拖死整页：顺序 await 里中间一步抛错，后面的搜索、胶囊、
+   清除按钮就全都不绑了。这里把每步隔开，出错只记日志。 */
+const step = (name, run) => Promise.resolve()
+  .then(run)
+  .catch((error) => console.error(`[青芽] ${name} 初始化失败：`, error));
+
+async function boot() {
+  await step("主题", initTheme);
+  await step("时钟", initClock);
+  await step("每日一句", initQuotes);
+  await step("动效开关", initMotion);
+  await step("相册", initAlbum);
+  await step("快捷入口配置", loadSettings);
+  await step("搜索框", initSearch);
+  await step("右下角胶囊", initDock);
+  await step("清除数据", initClear);
+  await step("弹窗", initDialogs);
+}
+
+boot();

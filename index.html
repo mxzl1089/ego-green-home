@@ -3,14 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
   <title>青芽 · 轻盈出发</title>
+  <!-- 必须在样式表之前：同步把上次的主题刷到 <html>，深色主题才不会白闪一下 -->
+  <script src="js/theme-init.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <svg class="garden" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fbfdf4"/>
+        <stop offset="0.62" stop-color="#f4f8eb"/>
+        <stop offset="1" stop-color="#edf5df"/>
+      </linearGradient>
+      <radialGradient id="sunGlow">
+        <stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#fff6cf" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="moonGlow">
+        <stop offset="0" stop-color="#c7d6c0" stop-opacity=".42"/>
+        <stop offset="0.22" stop-color="#c7d6c0" stop-opacity=".30"/>
+        <stop offset="0.58" stop-color="#c7d6c0" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#c7d6c0" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#sky)"/>
+    <g class="sun" id="sun">
+      <circle class="sun-glow" cx="1240" cy="150" r="210" fill="url(#sunGlow)"/>
+      <circle class="moon-glow" cx="1240" cy="150" r="150" fill="url(#moonGlow)"/>
+      <circle class="sun-core" cx="1240" cy="150" r="44"/>
+      <!-- 月牙：r=40 的真实圆弧 + 同一个 r 的弧挖掉右侧 32，两尖落在 (1256, 113.34/186.66) -->
+      <path class="moon-core" d="M1256 113.34A40 40 0 1 0 1256 186.66A40 40 0 0 1 1256 113.34Z" transform="rotate(-14 1240 150)"/>
+      <g class="sun-rays" fill="none" stroke="#efd489" stroke-width="4" stroke-linecap="round">
+        <path d="M1240 103v-13M1240 197v13M1193 150h-13M1287 150h13M1207 117l-9-9M1273 117l9-9M1207 183l-9 9M1273 183l9 9"/>
+      </g>
+      <g class="face" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M1225 143q6-7 12 0M1243 143q6-7 12 0"/>
+        <path d="M1232 157q8 8 16 0"/>
+        <ellipse cx="1216" cy="154" rx="5" ry="3.2" fill="currentColor" stroke="none" opacity=".35"/>
+        <ellipse cx="1264" cy="154" rx="5" ry="3.2" fill="currentColor" stroke="none" opacity=".35"/>
+      </g>
+      <circle class="moon-star" cx="1298" cy="104" r="3.5"/>
+      <circle class="moon-star" cx="1186" cy="118" r="2.2"/>
+    </g>
+
+    <g class="cloud cloud-a" fill="#ffffff" opacity=".58">
+      <ellipse cx="292" cy="126" rx="62" ry="20"/>
+      <ellipse cx="338" cy="112" rx="44" ry="24"/>
+      <ellipse cx="248" cy="114" rx="34" ry="17"/>
+    </g>
+    <g class="cloud cloud-b" fill="#ffffff" opacity=".42">
+      <ellipse cx="1010" cy="244" rx="50" ry="15"/>
+      <ellipse cx="1048" cy="232" rx="32" ry="18"/>
+      <ellipse cx="978" cy="234" rx="26" ry="13"/>
+    </g>
+    <g class="cloud cloud-c" fill="#ffffff" opacity=".34">
+      <ellipse cx="620" cy="92" rx="42" ry="13"/>
+      <ellipse cx="650" cy="82" rx="26" ry="15"/>
+    </g>
+
+    <path d="M0 742Q180 682 360 760T740 752T1100 758T1440 730V900H0Z" fill="#e8f1d9" opacity=".85"/>
     <path d="M0 770Q170 700 355 795T740 785T1100 788T1440 765V900H0Z" fill="#e4efce"/>
     <path d="M0 830Q230 755 440 838T860 824T1440 820V900H0Z" fill="#d8e8bd"/>
+
     <g fill="none" stroke="#a6c48d" stroke-width="5" stroke-linecap="round">
       <path d="M75 850Q42 752 84 680M80 760Q120 714 146 728M65 795Q25 753 15 770"/>
       <path d="M1350 852Q1375 741 1338 665M1354 767Q1312 728 1292 746M1362 804Q1404 756 1426 773"/>
@@ -21,41 +76,133 @@
       <ellipse cx="1300" cy="738" rx="28" ry="12" transform="rotate(25 1300 738)"/>
       <ellipse cx="1418" cy="767" rx="25" ry="11" transform="rotate(-30 1418 767)"/>
     </g>
-    <g transform="translate(115 632)">
+
+    <g class="frog" transform="translate(108 694) scale(.82)" opacity=".9">
       <ellipse cx="95" cy="168" rx="98" ry="21" fill="#b5ce97"/>
       <ellipse cx="95" cy="145" rx="66" ry="49" fill="#badb9f"/>
-      <circle cx="56" cy="101" r="30" fill="#badb9f"/>
-      <circle cx="134" cy="101" r="30" fill="#badb9f"/>
-      <circle cx="56" cy="101" r="17" fill="#fffdf0"/>
-      <circle cx="134" cy="101" r="17" fill="#fffdf0"/>
-      <circle cx="59" cy="104" r="7" fill="#3c6043"/>
-      <circle cx="131" cy="104" r="7" fill="#3c6043"/>
-      <circle cx="61" cy="101" r="2" fill="#fff"/>
-      <circle cx="133" cy="101" r="2" fill="#fff"/>
+      <g class="frog-eyes">
+        <circle cx="56" cy="101" r="30" fill="#badb9f"/>
+        <circle cx="134" cy="101" r="30" fill="#badb9f"/>
+        <circle cx="56" cy="101" r="17" fill="#fffdf0"/>
+        <circle cx="134" cy="101" r="17" fill="#fffdf0"/>
+        <circle cx="59" cy="104" r="7" fill="#3c6043"/>
+        <circle cx="131" cy="104" r="7" fill="#3c6043"/>
+        <circle cx="61" cy="101" r="2" fill="#fff"/>
+        <circle cx="133" cy="101" r="2" fill="#fff"/>
+      </g>
       <path d="M81 140Q95 151 109 140" fill="none" stroke="#52794b" stroke-width="4" stroke-linecap="round"/>
       <ellipse cx="62" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
       <ellipse cx="128" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
       <path d="M46 151Q28 164 35 178M144 151Q163 164 156 178" fill="none" stroke="#92b97d" stroke-width="14" stroke-linecap="round"/>
       <path d="M71 153L95 167L119 153V193L95 180L71 193Z" fill="#fff9df" stroke="#c5c893" stroke-width="2"/>
       <path d="M95 167V180" stroke="#c5c893" stroke-width="2"/>
-      <g class="butterfly" transform="translate(169 49)">
+      <g transform="translate(169 49)"><g class="butterfly">
         <ellipse cx="-7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(-35)"/>
         <ellipse cx="7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(35)"/>
         <path d="M0-5V9" stroke="#8c885c" stroke-width="3" stroke-linecap="round"/>
-      </g>
+      </g></g>
     </g>
+
+    <g transform="translate(232 806)"><g class="flower flower-a">
+      <path d="M0 34V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="0" cy="-4" r="9" fill="#fff6d8"/>
+      <circle cx="0" cy="-4" r="3.5" fill="#e5c977"/>
+      <ellipse cx="-9" cy="16" rx="10" ry="4.5" fill="#b7d29e" transform="rotate(-28 -9 16)"/>
+    </g></g>
+    <g transform="translate(1186 830)"><g class="flower flower-b">
+      <path d="M0 30V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="0" cy="-4" r="8" fill="#f7dfe6"/>
+      <circle cx="0" cy="-4" r="3" fill="#e5b9a1"/>
+      <ellipse cx="9" cy="15" rx="9" ry="4" fill="#b7d29e" transform="rotate(28 9 15)"/>
+    </g></g>
     <g fill="#f8f3d3" stroke="#d4d7a8" stroke-width="2">
       <circle cx="1240" cy="774" r="9"/><circle cx="1264" cy="799" r="7"/><circle cx="1199" cy="818" r="8"/>
     </g>
+
+    <!-- 底部草坡细节：草丛、蘑菇、卵石、小花，填满青蛙下面那条空带 -->
+    <g fill="none" stroke="#a9c78f" stroke-width="4" stroke-linecap="round" opacity=".8">
+      <path d="M330 900Q324 866 342 844M346 900Q350 870 368 856M310 900Q304 874 290 862"/>
+      <path d="M700 900Q694 862 712 840M718 900Q724 868 742 856M684 900Q676 872 660 860"/>
+      <path d="M1046 900Q1040 862 1058 840M1062 900Q1068 868 1086 854M1030 900Q1022 872 1008 860"/>
+      <path d="M1332 900Q1324 866 1342 846M1350 900Q1356 870 1374 858"/>
+      <path d="M186 900Q180 874 196 858M202 900Q208 878 224 868M162 900Q156 878 142 868"/>
+    </g>
+
+    <g opacity=".9">
+      <g transform="translate(596 852)">
+        <path d="M0 40V14" stroke="#f1e8d3" stroke-width="10" stroke-linecap="round"/>
+        <path d="M-24 16C-24 -6 24 -6 24 16Z" fill="#e7b9a3"/>
+        <circle cx="-9" cy="7" r="3.2" fill="#fbf3e7"/>
+        <circle cx="8" cy="3" r="2.6" fill="#fbf3e7"/>
+        <circle cx="2" cy="11" r="2" fill="#fbf3e7"/>
+      </g>
+      <g transform="translate(972 872) scale(.78)">
+        <path d="M0 32V12" stroke="#f2e9d2" stroke-width="9" stroke-linecap="round"/>
+        <path d="M-20 14C-20 -5 20 -5 20 14Z" fill="#e3c3ac"/>
+        <circle cx="-7" cy="6" r="2.6" fill="#fbf3e7"/>
+      </g>
+    </g>
+
+    <g fill="#dfe8cc" stroke="#cbd8b4" stroke-width="2" opacity=".85">
+      <ellipse cx="470" cy="886" rx="17" ry="8"/>
+      <ellipse cx="505" cy="893" rx="11" ry="6"/>
+      <ellipse cx="437" cy="894" rx="9" ry="5"/>
+    </g>
+
+    <g transform="translate(818 838)"><g class="flower">
+      <path d="M0 34V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#f8ecc8">
+        <circle cx="-7" cy="-6" r="6"/><circle cx="7" cy="-6" r="6"/><circle cx="0" cy="-14" r="6"/>
+        <circle cx="-8" cy="2" r="6"/><circle cx="8" cy="2" r="6"/>
+      </g>
+      <circle cx="0" cy="-5" r="4" fill="#e8cf8d"/>
+      <ellipse cx="-9" cy="18" rx="10" ry="4.5" fill="#b7d29e" transform="rotate(-26 -9 18)"/>
+    </g></g>
+
+    <g transform="translate(1122 848) scale(.85)"><g class="flower">
+      <path d="M0 32V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#f2dfe6">
+        <circle cx="-6" cy="-5" r="5.5"/><circle cx="6" cy="-5" r="5.5"/><circle cx="0" cy="-12" r="5.5"/><circle cx="0" cy="3" r="5.5"/>
+      </g>
+      <circle cx="0" cy="-4" r="3.2" fill="#e5b9a1"/>
+    </g></g>
+
+    <g fill="#e9dcc4" opacity=".7">
+      <ellipse cx="560" cy="812" rx="9" ry="4" transform="rotate(-18 560 812)"/>
+      <ellipse cx="930" cy="836" rx="8" ry="3.6" transform="rotate(24 930 836)"/>
+      <ellipse cx="1250" cy="882" rx="7" ry="3.2" transform="rotate(-32 1250 882)"/>
+    </g>
+    <g class="fireflies" aria-hidden="true">
+      <circle class="firefly firefly-a" cx="390" cy="560" r="3" fill="#f3e1a0"/>
+      <circle class="firefly firefly-b" cx="860" cy="602" r="2.5" fill="#f7e8b8"/>
+      <circle class="firefly firefly-c" cx="1110" cy="548" r="3" fill="#f3e1a0"/>
+    </g>
+    <g class="leaf-float leaf-a" fill="#c7dcae" opacity=".7"><ellipse cx="470" cy="330" rx="13" ry="5" transform="rotate(-24 470 330)"/></g>
+    <g class="leaf-float leaf-b" fill="#d9e6bd" opacity=".65"><ellipse cx="930" cy="490" rx="11" ry="4.5" transform="rotate(18 930 490)"/></g>
+    <g class="leaf-float leaf-c" fill="#cddfb0" opacity=".55"><ellipse cx="720" cy="196" rx="9" ry="4" transform="rotate(36 720 196)"/></g>
   </svg>
 
   <main class="home">
     <header class="topbar">
       <div class="brand"><span class="brand-leaf" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27V12" fill="none" stroke="#6c9466" stroke-width="2.4" stroke-linecap="round"/><path d="M16 17C5 17 5 8 5 8c11 0 11 9 11 9ZM16 21c11 0 11-9 11-9-11 0-11 9-11 9Z" fill="#b3d19a"/></svg></span><span>青芽</span><small>轻盈出发，慢慢生长</small></div>
+
+      <div class="dayclock" aria-label="当前时间">
+        <span class="clock-bud" aria-hidden="true"><i></i><i></i></span>
+        <div class="clock-face">
+          <time id="clock">--:--</time><span id="clock-seconds">--</span>
+        </div>
+        <span id="clock-phase" class="clock-phase">正在生长</span>
+      </div>
+
       <div class="header-actions">
-        <button id="shortcuts-button" class="text-button" type="button">快捷键</button>
-        <button id="settings-button" class="text-button" type="button">自定义</button>
-        <time id="clock"></time>
+        <button id="motion-toggle" class="motion-toggle" type="button" role="switch" aria-checked="true" aria-label="页面动效">
+          <span class="motion-track" aria-hidden="true">
+            <span class="motion-knob">
+              <svg viewBox="0 0 16 16"><path d="M8 13.4V6.6" fill="none" stroke="#598a4c" stroke-width="1.5" stroke-linecap="round"/><path d="M8 9.2C3.3 9.2 3.3 4.7 3.3 4.7 8 4.7 8 9.2 8 9.2Zm0 2.1c4.7 0 4.7-4.5 4.7-4.5C8 6.8 8 11.3 8 11.3Z" fill="#6fa85c"/></svg>
+            </span>
+          </span>
+          <span class="motion-text">动效</span>
+        </button>
       </div>
     </header>
 
@@ -71,24 +218,81 @@
       <button type="submit">搜索</button>
     </form>
 
+    <div class="pulse" aria-label="今日动态">
+      <div class="pulse-progress" title="时间进度">
+        <span class="pulse-item">今日 <b id="day-progress-text">0%</b><i class="track"><i id="day-progress-bar" class="fill"></i></i></span>
+        <span class="pulse-item">本年 <b id="year-progress-text">0%</b><i class="track"><i id="year-progress-bar" class="fill"></i></i></span>
+      </div>
+      <button id="quote-button" class="quote" type="button" title="点击换一句"><span id="quote-text">慢慢来，比较快。</span></button>
+    </div>
+
     <section id="links" class="link-groups" aria-label="常用网站"></section>
-    <footer><span class="status-dot"></span>本地主页 · 配置仅保存在此浏览器</footer>
   </main>
 
-  <dialog id="shortcuts-dialog" class="panel">
+  <!-- 右下角操作坞：三个常用入口并排在外，最右那颗「自定义 ego」留给以后扩展 -->
+  <nav class="dock" aria-label="页面操作">
+    <button id="shortcuts-button" class="dock-pill" type="button">快捷键</button>
+    <button id="media-pick" class="dock-pill" type="button">相册</button>
+    <button id="settings-button" class="dock-pill" type="button">自定义</button>
+    <button id="dock-pill" class="dock-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dock-menu">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 13.2 4 10.2l6.4-6.4a1.5 1.5 0 0 1 2.1 0l.5.5a1.5 1.5 0 0 1 0 2.1L6.6 12.8l-3.4.4Z"/><path d="m9.4 5 2.4 2.4"/></svg>
+      <span>自定义 ego</span>
+    </button>
+    <div id="dock-menu" class="dock-menu" role="menu" hidden>
+      <p class="dock-menu-note">这里留给以后的功能</p>
+      <button type="button" role="menuitem" disabled>＋ 新功能占位</button>
+    </div>
+  </nav>
+
+  <dialog id="shortcuts-dialog" class="panel shortcuts-panel">
     <div class="panel-heading"><h2>顺手的快捷键</h2><button class="close-button" aria-label="关闭">×</button></div>
     <div class="shortcut-list">
-      <div><span>恢复关闭的标签</span><kbd>Ctrl + Shift + T</kbd></div>
+      <h3>标签页与窗口</h3>
       <div><span>新建／关闭标签</span><span><kbd>Ctrl + T</kbd> / <kbd>Ctrl + W</kbd></span></div>
-      <div><span>切换标签</span><span><kbd>Ctrl + Tab</kbd> / <kbd>Ctrl + Shift + Tab</kbd></span></div>
+      <div><span>恢复刚关闭的标签</span><kbd>Ctrl + Shift + T</kbd></div>
+      <div><span>下一个／上一个标签</span><span><kbd>Ctrl + Tab</kbd> / <kbd>Ctrl + Shift + Tab</kbd></span></div>
+      <div><span>跳到第 1~8 个／最后一个标签</span><span><kbd>Ctrl + 1~8</kbd> / <kbd>Ctrl + 9</kbd></span></div>
+      <div><span>新窗口／无痕窗口</span><span><kbd>Ctrl + N</kbd> / <kbd>Ctrl + Shift + N</kbd></span></div>
+
+      <h3>地址、搜索与刷新</h3>
+      <div><span>地址栏／搜索框</span><kbd>Ctrl + L</kbd></div>
+      <div><span>页面查找／关闭查找</span><span><kbd>Ctrl + F</kbd> / <kbd>Esc</kbd></span></div>
+      <div><span>查找下一个／上一个</span><span><kbd>Enter</kbd> / <kbd>Shift + Enter</kbd></span></div>
+      <div><span>后退／前进</span><span><kbd>Alt + ←</kbd> / <kbd>Alt + →</kbd></span></div>
+      <div><span>刷新／强制刷新</span><span><kbd>Ctrl + R</kbd> / <kbd>Ctrl + Shift + R</kbd></span></div>
+
+      <h3>书签与记录</h3>
+      <div><span>收藏当前页／显示书签栏</span><span><kbd>Ctrl + D</kbd> / <kbd>Ctrl + Shift + B</kbd></span></div>
+      <div><span>管理书签／历史记录</span><span><kbd>Ctrl + Shift + O</kbd> / <kbd>Ctrl + H</kbd></span></div>
+      <div><span>下载内容</span><kbd>Ctrl + J</kbd></div>
+      <div><span>清除浏览数据</span><kbd>Ctrl + Shift + Delete</kbd></div>
+
+      <h3>页面与工具</h3>
+      <div><span>全屏</span><kbd>F11</kbd></div>
+      <div><span>放大／缩小／复位</span><span><kbd>Ctrl + +</kbd> / <kbd>Ctrl + -</kbd> / <kbd>Ctrl + 0</kbd></span></div>
+      <div><span>开发者工具／查看源码</span><span><kbd>F12</kbd> / <kbd>Ctrl + U</kbd></span></div>
+      <div><span>打印网页</span><kbd>Ctrl + P</kbd></div>
       <div><span>切换 Space</span><kbd>Alt + S</kbd></div>
       <div><span>网页区域截图</span><kbd>Win + Shift + S</kbd></div>
-      <div><span>收藏网页／显示书签栏</span><span><kbd>Ctrl + D</kbd> / <kbd>Ctrl + Shift + B</kbd></span></div>
-      <div><span>页面查找／地址栏</span><span><kbd>Ctrl + F</kbd> / <kbd>Ctrl + L</kbd></span></div>
-      <div><span>全屏</span><kbd>F11</kbd></div>
     </div>
     <p class="hint">FlowMouse：右键画 →← 恢复标签，↓→ 关闭标签。浏览器内部页面不支持手势。</p>
   </dialog>
+
+  <div class="dock-left">
+    <button id="clear-button" class="dock-pill dock-pill--tiny" type="button" title="按设置里的配置一键清除；右键打开浏览器完整清除页">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6.5 5V3.6h3V5M4.6 5l.6 8h5.6l.6-8M7 7.4v3.2M9 7.4v3.2"/></svg>
+      <span>清除数据</span>
+    </button>
+  </div>
+
+  <div id="clear-toast" class="clear-toast" role="status" aria-live="polite"></div>
+
+  <aside id="media-mini" class="media-mini" aria-label="本地相册">
+    <div id="media-view" class="mini-view"></div>
+    <input id="media-range" type="range" min="0" max="0" value="0" aria-label="进度">
+    <span id="media-counter">0 / 0</span>
+    <input id="media-input" type="file" webkitdirectory multiple hidden>
+  </aside>
 
   <dialog id="settings-dialog" class="panel settings-panel">
     <div class="panel-heading"><h2>打理你的小花园</h2><button class="close-button" aria-label="关闭">×</button></div>
@@ -99,11 +303,24 @@
         <option value="google">Google</option>
       </select>
     </label>
+    <div class="setting-label">主题 <span>点一下立刻换，不用保存</span></div>
+    <div class="seg" role="group" aria-label="主题模式">
+      <button type="button" class="seg-item" data-mode="manual" aria-pressed="true">手动选</button>
+      <button type="button" class="seg-item" data-mode="auto" aria-pressed="false">跟随时间</button>
+    </div>
+    <div id="theme-picker" class="theme-picker"></div>
+    <p id="theme-hint" class="hint" role="status"></p>
+
+    <div class="setting-label">清除数据 <span>左下角胶囊按这里的设置一键直清</span></div>
+    <div id="clear-range" class="seg clear-range" role="group" aria-label="时间范围"></div>
+    <div id="clear-options" class="clear-options"></div>
+    <p class="hint">「网站设置」「托管应用数据」扩展无权清理；右键左下角胶囊可打开浏览器自带清除页。清除后不可撤销。</p>
+
     <div class="setting-label">快捷入口 <span>按分组编辑；名称和网址用竖线分隔</span></div>
     <div id="editor"></div>
     <div class="settings-actions"><button id="reset-button" class="secondary-button">恢复默认</button><button id="save-button" class="primary-button">保存设置</button></div>
     <p id="save-status" class="hint" role="status"></p>
   </dialog>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
