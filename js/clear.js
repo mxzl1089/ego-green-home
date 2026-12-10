@@ -7,9 +7,10 @@
 import { $, $$ } from "./dom.js";
 import { CLEAR_DEFAULT_HOURS, CLEAR_RANGES, CLEAR_TYPES, STORAGE_KEYS } from "./config.js";
 import { read, write } from "./store.js";
+import { albumUsage, clearAlbum, markAlbumChanged } from "./album-db.js";
+import { showToast } from "./toast.js";
 
 const HOUR = 3600000;
-const TOAST_MS = 4500;
 
 const defaultPrefs = () => ({
   hours: CLEAR_DEFAULT_HOURS,
@@ -17,7 +18,6 @@ const defaultPrefs = () => ({
 });
 
 let prefs = defaultPrefs();
-let toastTimer = 0;
 /* 清理要几百毫秒到几秒，期间连点会重复调 browsingData.remove */
 let busy = false;
 
@@ -27,15 +27,6 @@ function openNativePage() {
 
 function save() {
   write(STORAGE_KEYS.clearPrefs, prefs);
-}
-
-function showToast(text) {
-  const toast = $("#clear-toast");
-  if (!toast) return;
-  toast.textContent = text;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), TOAST_MS);
 }
 
 /* 控件由注册表生成 —— 加一项只改 config.js */
@@ -110,17 +101,64 @@ function buildData() {
   return data;
 }
 
+const albumSelected = () => Boolean(prefs.types.album);
+
+/* 清完顺手关掉当前窗口的其它标签页：清数据通常意味着"从头开始"，
+   留着几十个旧标签页没意义。当前这一页留着 —— 把它也关掉会连窗口一起没。
+   只关本窗口：别的窗口整窗关掉，那是"关窗口"而不是"关标签页"，超出这条按钮的意思。 */
+async function closeOtherTabs() {
+  const tabs = globalThis.chrome?.tabs;
+  if (!tabs?.query || !tabs?.remove) return 0;
+  try {
+    const all = await tabs.query({ currentWindow: true });
+    const keep = all.find((tab) => tab.active)?.id;
+    /* 认不出自己在哪一页就不动手，免得把整窗关光 */
+    if (keep === undefined) return 0;
+    const ids = all.map((tab) => tab.id).filter((id) => id !== undefined && id !== keep);
+    if (!ids.length) return 0;
+    await tabs.remove(ids);
+    return ids.length;
+  } catch {
+    return 0;   // 有关不掉的（有未保存提示之类）就算了，不影响清理本身
+  }
+}
+
+/* 只清相册：不碰浏览记录、不碰快捷入口和主题设置。
+   清完发个事件，主页的相册模块自己退回「点击选择相册」占位，不用刷新页面。 */
+async function clearAlbumOnly(button) {
+  if (busy) return;
+  busy = true;
+  button?.setAttribute("disabled", "");
+  try {
+    const use = await albumUsage();
+    await clearAlbum();
+    /* 打戳叫醒已经开着的网页：它们内存里还留着旧清单，不刷新就一直显示老照片 */
+    await markAlbumChanged();
+    document.dispatchEvent(new Event("album:cleared"));
+    const mb = use.total / 1048576;
+    showToast(use.count
+      ? `已清空相册 ${use.count} 张（${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB），原文件夹没动。`
+      : "相册里本来就没有照片。");
+  } catch (error) {
+    showToast(`清空相册失败：${error?.message || error}`);
+  } finally {
+    busy = false;
+    button?.removeAttribute("disabled");
+  }
+}
+
 async function runClear() {
   if (busy) return;
 
   const data = buildData();
-  if (!Object.keys(data).length) {
+  const withAlbum = albumSelected();
+  if (!Object.keys(data).length && !withAlbum) {
     showToast("一项都没勾，先去「自定义 → 清除数据」里选。");
     return;
   }
 
   const remove = globalThis.chrome?.browsingData?.remove;
-  if (typeof remove !== "function") {
+  if (typeof remove !== "function" && !withAlbum) {
     openNativePage();
     showToast("当前环境不支持直接清除，已打开浏览器清除页。");
     return;
@@ -131,15 +169,25 @@ async function runClear() {
   try {
     /* 必须在 remove 之前数，清完就没得数了 */
     const counts = await countBefore(since);
-    await remove({ since }, data);
+    const albumCount = withAlbum ? (await albumUsage().catch(() => ({ count: 0 }))).count : 0;
+    if (Object.keys(data).length) await remove({ since }, data);
+    if (withAlbum) {
+      await clearAlbum();
+      await markAlbumChanged();
+      document.dispatchEvent(new Event("album:cleared"));
+    }
     const details = CLEAR_TYPES
       .filter((type) => prefs.types[type.id])
       .map((type) => {
+        if (type.local === "album") return `相册照片 ${albumCount} 张`;
         const n = type.count ? counts[type.count] : undefined;
         return Number.isInteger(n) ? `${type.label} ${n} 条` : type.label;
       });
     const label = CLEAR_RANGES.find((item) => item.hours === prefs.hours)?.label ?? "";
-    showToast(`已清除最近 ${label}：${details.join(" · ")}（部分类型无法计数）`);
+    /* 相册按整库清，跟时间范围无关，得说清楚，免得以为只清了最近 24 小时的照片 */
+    const tail = withAlbum ? "（相册按整库清，不受时间范围限制）" : "（部分类型无法计数）";
+    const closed = await closeOtherTabs();
+    showToast(`已清除最近 ${label}：${details.join(" · ")}${tail}${closed ? `，并关掉 ${closed} 个标签页` : ""}`);
   } catch (error) {
     showToast(`清除失败：${error?.message || error}`);
   } finally {
@@ -158,6 +206,8 @@ export async function initClear() {
   }
 
   renderControls();
+
+  $("#album-clear-button")?.addEventListener("click", (event) => clearAlbumOnly(event.currentTarget));
 
   const button = $("#clear-button");
   if (!button) return;

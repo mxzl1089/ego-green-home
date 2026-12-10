@@ -274,24 +274,37 @@
       <div><span>打印网页</span><kbd>Ctrl + P</kbd></div>
       <div><span>切换 Space</span><kbd>Alt + S</kbd></div>
       <div><span>网页区域截图</span><kbd>Win + Shift + S</kbd></div>
+
+      <h3>青芽相册</h3>
+      <div><span>上一张／下一张</span><span><kbd>←</kbd> / <kbd>→</kbd></span></div>
+      <div><span>收起大图</span><kbd>Esc</kbd></div>
+      <div><span>透明度淡一档／浓一档</span><span><kbd>[</kbd> / <kbd>]</kbd></span></div>
+      <div><span>大图放大／移动／复位</span><span>滚轮 · 按住拖动 · 双击</span></div>
     </div>
     <p class="hint">FlowMouse：右键画 →← 恢复标签，↓→ 关闭标签。浏览器内部页面不支持手势。</p>
   </dialog>
 
   <div class="dock-left">
-    <button id="clear-button" class="dock-pill dock-pill--tiny" type="button" title="按设置里的配置一键清除；右键打开浏览器完整清除页">
+    <button id="clear-button" class="dock-pill dock-pill--tiny" type="button" title="按设置里的配置一键清除，并关闭其它标签页；右键打开浏览器完整清除页">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6.5 5V3.6h3V5M4.6 5l.6 8h5.6l.6-8M7 7.4v3.2M9 7.4v3.2"/></svg>
       <span>清除数据</span>
+    </button>
+    <button id="album-clear-button" class="dock-pill dock-pill--tiny" type="button" title="只清相册导入的照片，不动浏览记录和设置">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 4.4h10.8M6.6 4.4V3.2h2.8v1.2M3.8 4.4l.7 8.4h7l.7-8.4M6.4 6.8v4M9.6 6.8v4"/></svg>
+      <span>清空相册</span>
     </button>
   </div>
 
   <div id="clear-toast" class="clear-toast" role="status" aria-live="polite"></div>
 
+  <!-- 旧内核没有目录选择器时的退路。放在 body 下而不是相册卡片里：
+       没照片时整块卡片是 display:none，藏在里面的 input 点不出来 -->
+  <input id="media-input" type="file" webkitdirectory multiple hidden>
+
   <aside id="media-mini" class="media-mini" aria-label="本地相册">
     <div id="media-view" class="mini-view"></div>
     <input id="media-range" type="range" min="0" max="0" value="0" aria-label="进度">
     <span id="media-counter">0 / 0</span>
-    <input id="media-input" type="file" webkitdirectory multiple hidden>
   </aside>
 
   <dialog id="settings-dialog" class="panel settings-panel">
@@ -311,13 +324,21 @@
     <div id="theme-picker" class="theme-picker"></div>
     <p id="theme-hint" class="hint" role="status"></p>
 
-    <div class="setting-label">清除数据 <span>左下角胶囊按这里的设置一键直清</span></div>
-    <div id="clear-range" class="seg clear-range" role="group" aria-label="时间范围"></div>
-    <div id="clear-options" class="clear-options"></div>
-    <p class="hint">「网站设置」「托管应用数据」扩展无权清理；右键左下角胶囊可打开浏览器自带清除页。清除后不可撤销。</p>
+    <div class="setting-label">相册 <span>100% 是原始大小；不要了就点左下角「清空相册」</span></div>
+    <div id="album-settings" class="album-settings"></div>
 
-    <div class="setting-label">快捷入口 <span>按分组编辑；名称和网址用竖线分隔</span></div>
-    <div id="editor"></div>
+    <details class="settings-fold">
+      <summary>快捷入口 <span>按分组编辑；名称和网址用竖线分隔</span></summary>
+      <div id="editor"></div>
+    </details>
+
+    <details class="settings-fold">
+      <summary>清除数据 <span>左下角胶囊按这里的设置一键直清</span></summary>
+      <div id="clear-range" class="seg clear-range" role="group" aria-label="时间范围"></div>
+      <div id="clear-options" class="clear-options"></div>
+      <p class="hint">「网站设置」「托管应用数据」扩展无权清理；右键左下角胶囊可打开浏览器自带清除页。清除后不可撤销。相册照片按整库清，不受上面的时间范围限制；只想清相册就点左下角「清空相册」。点「清除数据」会顺手关掉其它标签页，只留当前这一页。</p>
+    </details>
+
     <div class="settings-actions"><button id="reset-button" class="secondary-button">恢复默认</button><button id="save-button" class="primary-button">保存设置</button></div>
     <p id="save-status" class="hint" role="status"></p>
   </dialog>

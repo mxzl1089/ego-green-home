@@ -15,6 +15,7 @@ import { initClock } from "./js/clock.js";
 import { initMotion } from "./js/motion.js";
 import { initQuotes } from "./js/quotes.js";
 import { initAlbum } from "./js/album.js";
+import { initAlbumSettings } from "./js/album-settings.js";
 import { initTheme } from "./js/theme.js";
 import { initClear } from "./js/clear.js";
 import {
@@ -115,6 +116,7 @@ async function boot() {
   await step("每日一句", initQuotes);
   await step("动效开关", initMotion);
   await step("相册", initAlbum);
+  await step("相册设置", initAlbumSettings);
   await step("快捷入口配置", loadSettings);
   await step("搜索框", initSearch);
   await step("右下角胶囊", initDock);

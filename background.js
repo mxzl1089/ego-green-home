@@ -46,3 +46,87 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => tries.delete(tabId));
+
+/* ---- 快捷键开关相册 ----
+   浏览器级命令，任何标签页都生效，页面上不用多一个按钮。
+   开关只写 storage，主页和每个网页的注入层都靠 storage.onChanged 跟着变。 */
+chrome.commands.onCommand.addListener((command) => {
+  if (command !== "toggle-album") return;
+  chrome.storage.local.get("greenHomeAlbum").then((v) => {
+    const prefs = v.greenHomeAlbum || {};
+    chrome.storage.local.set({ greenHomeAlbum: { ...prefs, enabled: prefs.enabled === false } });
+  });
+});
+
+/* ---- 相册数据接口 ----
+   网页里的注入层拿不到扩展的 IndexedDB，只能经这里转发。
+   库结构与 js/album-db.js 一致：kv.manifest 存文件名清单，
+   thumbs 存 512 缩略图、views 存 2560 展示图。 */
+
+const DB_NAME = "qingya-album";
+const DB_VERSION = 3;
+const IMAGE_STORES = ["kv", "thumbs", "views", "images"];
+let dbPromise = null;
+
+function openAlbumDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const conn = req.result;
+      for (const name of IMAGE_STORES) {
+        if (!conn.objectStoreNames.contains(name)) conn.createObjectStore(name);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+const albumDb = () => (dbPromise ||= openAlbumDb());
+
+/* runtime 消息是 JSON 序列化，ArrayBuffer 传过去会变成空对象，
+   所以图片按 base64 走。 */
+function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function albumGet(store, key) {
+  return albumDb().then((conn) => new Promise((resolve, reject) => {
+    const req = conn.transaction(store, "readonly").objectStore(store).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+/* 单张送进页面的上限。缩略图只有 20KB 左右，正常永远碰不到这条线；
+   它防的是意外 —— 比如旧库里存了原图或整段视频，别把页面拖死。 */
+const MAX_SEND = 8 * 1024 * 1024;
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === "album:manifest") {
+    albumGet("kv", "manifest")
+      .then((m) => sendResponse({ names: m?.names || [] }))
+      .catch(() => sendResponse({ names: [] }));
+    return true;
+  }
+  if (msg?.type === "album:image") {
+    const store = msg.kind === "view" ? "views" : "thumbs";
+    albumGet(store, msg.name)
+      /* 视频没有缩略图档，直接退回展示档 */
+      .then((blob) => blob || (store === "thumbs" ? albumGet("views", msg.name) : null))
+      .then(async (blob) => {
+        if (!blob) return sendResponse({ data: null });
+        if (blob.size > MAX_SEND) return sendResponse({ data: null, oversized: true });
+        sendResponse({ data: toBase64(await blob.arrayBuffer()), type: blob.type || "" });
+      })
+      .catch(() => sendResponse({ data: null }));
+    return true;
+  }
+  return false;
+});

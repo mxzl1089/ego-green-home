@@ -390,7 +390,7 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
 .dock-pill:active { transform: translateY(1px); }
 
 /* 左下角：同款胶囊，缩一号。脏数据清理不常用，给它角落就好 */
-.dock-left { position: fixed; left: 18px; bottom: 14px; z-index: 6; }
+.dock-left { position: fixed; left: 18px; bottom: 14px; z-index: 6; display: flex; gap: 8px; }
 .dock-pill--tiny { padding: 6px 11px; gap: 5px; font-size: 11.5px; letter-spacing: 0; }
 .dock-pill--tiny svg { width: 12px; height: 12px; margin-left: 0; stroke-width: 1.5; }
 .dock-pill svg {
@@ -537,16 +537,19 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
 
 .media-mini {
   position: fixed; top: 58px; right: 18px; z-index: 5;
-  width: 136px; padding: 0;
+  width: calc(136px * var(--album-scale, 1)); padding: 0;
   border: 0; background: transparent; border-radius: 14px;
   opacity: 0; pointer-events: none;
-  transition: width .22s ease, opacity .15s ease;
+  /* 只过渡透明度：宽度留给展开态，收起时没有过渡，鼠标一移开就是原尺寸 */
+  transition: opacity .15s ease;
 }
-.media-mini.ready { opacity: 1; pointer-events: auto; }
+.media-mini.ready { opacity: var(--album-opacity, 1); pointer-events: auto; }
+
+/* 没有照片时整块由 JS 设为 display:none，不再有占位框 */
 
 .mini-view {
   position: relative;
-  width: 100%; height: 92px;
+  width: 100%; height: calc(92px * var(--album-scale, 1));
   display: flex; align-items: center; justify-content: center;
   overflow: hidden; border-radius: 14px;
   /* 轻微投影 + 一圈内白边，让它像一张小相片，而不是一个方块 */
@@ -561,25 +564,43 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
 .mini-view img, .mini-view video {
   width: 100%; height: 100%; display: block;
   object-fit: cover; border-radius: 14px;
+  animation: media-in .12s ease both;
 }
+/* 图不接管鼠标：悬停/单击都交给外层容器处理。
+   顺带挡掉第三方看图扩展（浮图秀这类）—— 它们靠命中 <img> 触发预览，
+   拿不到 img 就不会在相册上弹出自己的浮层。 */
+.mini-view img { pointer-events: none; }
+@keyframes media-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* 计数：未展开时是压在图上的小角标，展开后挪到进度条右边，不挡画面 */
+/* 计数：未展开时压在图上的小角标，展开后挪到进度条右边，不挡画面。
+   角标跟着卡片一起缩，但字号有 7px 下限，再小就认不出了。
+   小卡片上不显示数字 —— 27px 宽的缩略图里它盖住大半张图；悬停（或已展开）才浮出来。 */
 #media-counter {
-  position: absolute; right: 6px; bottom: 6px;
-  padding: 1px 5px; border-radius: 7px;
+  position: absolute;
+  right: calc(6px * var(--album-scale, 1));
+  bottom: calc(6px * var(--album-scale, 1));
+  padding: calc(1px * var(--album-scale, 1)) calc(5px * var(--album-scale, 1));
+  border-radius: calc(7px * var(--album-scale, 1));
   background: var(--photo-bg); color: var(--photo-ink);
-  font-size: 10px; letter-spacing: .3px;
+  font-size: max(7px, calc(10px * var(--album-scale, 1)));
+  letter-spacing: .3px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s ease;
 }
+.media-mini:hover #media-counter,
+.media-mini.zoomed #media-counter { opacity: 1; }
 .media-mini #media-range { display: none; }
 
 /* 展开态：窗口尺寸由 JS 按媒体比例算好（--media-w / --media-h），
    不再固定 86vw×88vh —— 那样 16:9 视频四周全是空白。
-   锚点仍钉右上角、只向左下生长，否则会从鼠标底下跑掉触发抖动。 */
+   位置也由 JS 用行内 left/top 决定：没拖过就摆正中，拖过就按存下的比例复原。
+   这里的 right/bottom 只是 JS 还没跑起来时的兜底。 */
 .media-mini.zoomed {
   width: var(--media-w, 96vw);
-  top: 10px; right: 10px;
+  top: auto; bottom: 10px; right: 10px;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -587,6 +608,8 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
   background: transparent; backdrop-filter: none;
   border-radius: 0; box-shadow: none; padding: 0;
   contain: layout paint;
+  /* 只有展开有过渡；收起时 .zoomed 被摘掉，宽度立即回到 136px */
+  transition: width .2s ease;
 }
 
 /* 展开时让开右下角操作坞，滑条与计数才不会被压住 */
@@ -606,12 +629,15 @@ body:has(.media-mini.zoomed) .dock { opacity: 0; pointer-events: none; }
 .media-mini.zoomed #media-counter {
   position: static; grid-column: 2;
   background: transparent; padding: 1px 0;
+  font-size: 10px;
 }
 
-/* 进度条：4px 圆角轨道 + 已读段填色 + 带白边的小圆点 */
+/* 进度条：4px 圆角轨道 + 已读段填色 + 带白边的小圆点。
+   元素本身 22px 高、轨道只有 4px：多出来的上下 9px 是给鼠标的命中带，
+   视觉不变，但不必精确压在那 4px 上才能拖动。 */
 #media-range {
   --progress: 0%;
-  display: block; width: 100%; height: 14px; margin: 0; padding: 0;
+  display: block; width: 100%; height: 22px; margin: 0; padding: 0;
   cursor: pointer; background: transparent;
   -webkit-appearance: none; appearance: none;
 }
@@ -636,8 +662,8 @@ body:has(.media-mini.zoomed) .dock { opacity: 0; pointer-events: none; }
 }
 @media (max-width: 800px) {
   .pulse { max-width: 100%; }
-  .media-mini { width: 190px; top: 54px; right: 10px; }
-  .mini-view { height: 112px; }
+  .media-mini { width: calc(190px * var(--album-scale, 1)); top: 54px; right: 10px; }
+  .mini-view { height: calc(112px * var(--album-scale, 1)); }
 }
 
 /* ============================================================
@@ -892,8 +918,36 @@ kbd { font-family: inherit; font-size: 11px; white-space: nowrap; background: va
 .settings-panel { width: min(680px, calc(100% - 32px)); }
 .setting-label { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; margin: 18px 0 8px; }
 .setting-label span { font-size: 11px; color: var(--muted); }
+
+/* 折叠分组：默认收起，标题沿用 setting-label 的排版 */
+.settings-fold { margin-top: 18px; }
+.settings-fold > summary {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 13px; color: var(--ink); cursor: pointer; list-style: none;
+}
+.settings-fold > summary::-webkit-details-marker { display: none; }
+.settings-fold > summary span { margin-left: auto; font-size: 11px; color: var(--muted); }
+.settings-fold > summary::after {
+  content: "展开"; flex: none; font-size: 11px; color: var(--green);
+  padding: 2px 8px; border-radius: 999px; background: var(--tint);
+}
+.settings-fold[open] > summary::after { content: "收起"; }
+
+/* 相册设置：三行等宽，滑块吃满剩余空间 */
+.album-settings { display: grid; gap: 0; }
+.album-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 2px; border-bottom: 1px solid var(--line-soft);
+  font-size: 12.5px; color: var(--ink);
+}
+.album-row:last-child { border-bottom: 0; }
+.album-row > span { flex: none; }
+.album-row b { margin-left: 6px; font-weight: 500; color: var(--green); font-variant-numeric: tabular-nums; }
+.album-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--green); cursor: pointer; }
+.album-row input[type="checkbox"] { margin-left: auto; width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
+.album-note { margin-left: auto; font-size: 11px; color: var(--muted-2); text-align: right; }
 select { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 6px 10px; }
-#editor { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#editor { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
 #editor label { font-size: 12px; color: var(--muted); }
 #editor textarea { display: block; width: 100%; min-height: 86px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px; font-size: 12px; line-height: 1.8; margin-top: 6px; outline: 0; }
 #editor textarea:focus { border-color: var(--green); }

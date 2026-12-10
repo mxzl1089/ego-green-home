@@ -82,7 +82,16 @@ export const STORAGE_KEYS = {
   theme: "greenHomeTheme",
   /* 只给首屏防闪用（同步读 localStorage），真值以 theme 为准 */
   themePaint: "greenHomeThemePaint",
-  clearPrefs: "greenHomeClearPrefs"
+  clearPrefs: "greenHomeClearPrefs",
+  album: "greenHomeAlbum",
+  /* 相册数据版本号：清空 / 重新导入后写一个时间戳。
+     它本身没有内容，纯粹当广播用 —— 已打开的标签页靠 storage.onChanged 收到，
+     立刻重拉清单，不用等用户手动刷新。 */
+  albumRev: "greenHomeAlbumRev",
+  /* 当前看到第几张：主页按方向键/拖进度条时写这里，
+     其它标签页跟着跳 —— 手动翻页要同步，自动轮播不用（各页各转各的，
+     否则 N 个标签页每秒互相覆盖写一次）。 */
+  albumIndex: "greenHomeAlbumIndex"
 };
 
 /* 主题「跟随时间」的规则：白天用 light，夜里用 dark。
@@ -113,7 +122,10 @@ export const CLEAR_TYPES = [
   { id: "cookies", label: "Cookie 及其他网站数据", note: "勾了会全站退出登录", apiKeys: ["cookies"], count: null, defaultOn: false },
   { id: "cache", label: "缓存的图片和文件", note: "网页会重新下载，慢一点", apiKeys: ["cache", "cacheStorage"], count: null, defaultOn: false },
   { id: "downloads", label: "下载记录", note: "只清列表，文件还在", apiKeys: ["downloads"], count: "downloads", defaultOn: true },
-  { id: "formData", label: "自动填充表单数据", note: "搜索框里以前的输入", apiKeys: ["formData"], count: null, defaultOn: true }
+  { id: "formData", label: "自动填充表单数据", note: "搜索框里以前的输入", apiKeys: ["formData"], count: null, defaultOn: true },
+  /* 不走 browsingData：这是扩展自己的 IndexedDB，由 clear.js 调 clearAlbum() 处理。
+     不受上面的时间范围影响 —— 相册没有"时间"概念，勾了就是全清。 */
+  { id: "album", label: "相册照片", note: "缩略图和大图，清后要重新导入", apiKeys: [], count: null, defaultOn: false, local: "album" }
 ];
 
 /* 天体走的航段。位置按**屏幕**给，原因有两个：
@@ -135,11 +147,42 @@ export const SUN_ARC = {
 export const MEDIA_EXT = /\.(jpe?g|png|gif|webp|bmp|avif|mp4|webm|mov|m4v)$/i;
 export const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i;
 
-/* 相册尺寸与交互参数，集中放这里，调手感不用翻逻辑代码 */
+/* 相册的手感参数，纯代码常量，用户改不了 */
 export const ALBUM = {
-  hoverDelay: 320,     // 悬停多久铺开
+  hoverDelay: 160,     // 悬停多久铺开（太短会被划过误触，太长会觉得迟钝）
   maxScale: 4,         // 滚轮最大放大倍率
-  wheelSensitivity: 0.0016
+  wheelSensitivity: 0.0016,
+  /* 存两档就够：窗口最宽 1344、展开最大 1324px，2560 的图放大约 1.9 倍仍清晰。
+     原图平均 1.7MB，转成这两档合计约 240KB，差 7 倍。 */
+  thumbEdge: 512,
+  thumbQuality: 0.8,
+  viewEdge: 2560,
+  viewQuality: 0.88,
+
+  /* ---- 资源闸门：宁可少导一张，也不能把标签页拖死 ---- */
+  /* 单张上限。图片按字节限，是因为解码后的像素量事前拿不到 ——
+     一张 30MB 的 JPEG 已经可能上亿像素，再大就是几 GB 的位图。 */
+  maxImageBytes: 30 * 1024 * 1024,
+  maxVideoBytes: 200 * 1024 * 1024,
+  /* 超过这个体积的图独占解码：一张 8K 位图就占 130MB，四张并发能吃掉半 G */
+  heavyBytes: 8 * 1024 * 1024,
+  /* 网页注入层的图片缓存：条数和字节双限，循环一圈不用重传，也不会越攒越多 */
+  cacheMax: 24,
+  cacheBytes: 6 * 1024 * 1024
+};
+
+/* 相册的用户设置，存 chrome.storage，设置面板里可调 */
+export const ALBUM_DEFAULT = {
+  enabled: true,       // 相册总开关：关掉后缩略图和大图都不出现
+  autoplay: true,
+  interval: 2000,      // 毫秒
+  cycleZoomed: false,  // 展开看大图时也轮播；autoplay 为 false 时它不生效
+  scale: 1,            // 0.2 - 3，1 就是 136×92 的原始大小，3 是三倍（408×276）
+  opacity: 1,          // 0 - 1，0 = 完全隐藏（等于关闭相册）
+  /* 大图位置：null = 按图片比例自动贴右下（或贴顶）。
+     { x, y } 是 0–1 的比例，按住大图拖出来的 —— 存比例而不是像素，
+     换窗口 / 换屏幕时位置仍然合理，不会跑到视野外。 */
+  pos: null
 };
 
 export const cloneDefaults = () => JSON.parse(JSON.stringify(DEFAULT_GROUPS));

@@ -1,11 +1,38 @@
 {
   "manifest_version": 3,
   "name": "青芽",
-  "version": "1.6.2",
+  "version": "1.7.1",
   "description": "本地新标签页：搜索、分组捷径、相册、主题与数据清理。",
-  "permissions": ["storage", "tabs", "browsingData", "history", "downloads"],
+  "permissions": [
+    "storage",
+    "tabs",
+    "browsingData",
+    "history",
+    "downloads",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
   "background": {
     "service_worker": "background.js"
+  },
+  "commands": {
+    "toggle-album": {
+      "description": "显示 / 关闭相册"
+    }
   },
   "action": {
     "default_title": "青芽主页设置",
