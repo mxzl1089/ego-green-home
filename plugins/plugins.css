@@ -6,6 +6,9 @@
 .plugin-body { display: flex; flex-direction: column; gap: 14px; }
 .plugin-text { margin: 0; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
 .plugin-list { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.9; color: var(--muted); }
+.plugin-meta { margin: 0; font-size: 12px; color: var(--muted, #86988a); }
+.plugin-meta:empty { display: none; }
+.plugin-ver { margin-left: 6px; font-size: 11px; font-weight: 400; letter-spacing: 0; color: var(--muted, #86988a); }
 .plugin-switch {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 12px;
@@ -14,24 +17,30 @@
 .plugin-toggle {
   border: 1px solid var(--line); background: var(--paper); color: var(--muted);
   border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
 }
 .plugin-toggle.on { border-color: var(--green); background: var(--accent); color: var(--on-accent); }
 .plugin-secondary {
   align-self: flex-start; border: 1px solid var(--line); background: var(--paper);
   color: var(--ink-2); border-radius: 9px; padding: 8px 14px; font-size: 12.5px; cursor: pointer;
+  transition: background .15s ease;
 }
 .plugin-secondary:hover { background: var(--tint); }
+.plugin-secondary:disabled { opacity: .5; cursor: default; }
+.plugin-toggle:focus-visible,
+.plugin-secondary:focus-visible,
+.plugin-primary:focus-visible { outline: 2px solid var(--green, #5f8a5b); outline-offset: 2px; }
 
 /* ---- 独立页面（B站字幕导出页） ---- */
 body.plugin-page {
   margin: 0; min-height: 100vh; padding: 40px 20px; box-sizing: border-box;
   display: flex; justify-content: center; align-items: flex-start;
-  background: #f2f6e9; color: #34463b;
+  background: linear-gradient(180deg, #f5f9ee 0%, #edf4e2 100%); color: #34463b;
   font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
   font-size: 14px; line-height: 1.7;
 }
 .plugin-card {
-  width: min(680px, 100%); background: #fffef8; border: 1px solid #d6e2c5;
+  width: min(700px, 100%); background: #fffef8; border: 1px solid #d6e2c5;
   border-radius: 18px; padding: 26px 28px; box-sizing: border-box;
   box-shadow: 0 10px 30px rgba(40, 70, 45, .10);
 }
@@ -43,26 +52,62 @@ body.plugin-page {
 }
 .plugin-badge:empty { display: none; }
 .plugin-note { margin: 0; font-size: 13px; color: #5f7365; }
+.plugin-meta { margin: 6px 0 0; }
 .plugin-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 18px 0 10px; }
+.plugin-actions .plugin-note { flex: 1 1 220px; overflow-wrap: anywhere; }
 .plugin-primary {
   border: 1px solid #5f8a5b; background: #dce9c9; color: #375540;
   border-radius: 10px; padding: 10px 20px; font-size: 14px; cursor: pointer;
+  transition: background .15s ease;
 }
-.plugin-primary:hover { background: #cfdfb8; }
+.plugin-primary:hover:not(:disabled) { background: #cfdfb8; }
 .plugin-primary:disabled { opacity: .55; cursor: default; }
 .plugin-progress { height: 6px; border-radius: 999px; background: #e4ecda; overflow: hidden; }
 .plugin-progress i { display: block; height: 100%; width: 0; background: #7da56f; transition: width .2s ease; }
-.plugin-report { margin-top: 18px; max-height: 46vh; overflow-y: auto; border-top: 1px solid #e6eedb; padding-top: 10px; }
+.plugin-report { margin-top: 18px; max-height: 42vh; overflow-y: auto; border-top: 1px solid #e6eedb; padding-top: 10px; }
 .plugin-report:empty { display: none; }
 .plugin-report h2 { font-size: 12px; font-weight: 600; color: #6b8169; letter-spacing: .08em; margin: 12px 0 6px; }
 .plugin-report h2:first-child { margin-top: 0; }
 .plugin-report ul { list-style: none; margin: 0; padding: 0; }
 .plugin-report li {
-  display: flex; gap: 10px; justify-content: space-between;
+  display: flex; gap: 10px; justify-content: space-between; align-items: baseline;
   padding: 5px 0; border-bottom: 1px dashed #edf3e4; font-size: 12.5px;
 }
 .plugin-report li:last-child { border-bottom: 0; }
-.plugin-report li span { overflow-wrap: anywhere; color: #3b5044; }
-.plugin-report li em { flex: none; font-style: normal; color: #7d917f; white-space: nowrap; }
+.plugin-report li span { min-width: 0; overflow-wrap: anywhere; color: #3b5044; }
+.plugin-report li em { flex: 0 1 auto; font-style: normal; color: #7d917f; text-align: right; }
 .plugin-report li.bad em { color: #b3473a; }
 .plugin-foot { margin: 17px 0 0; font-size: 12px; line-height: 1.8; color: #86988a; }
+
+/* ---- 导出页：AI 整理提示词 ---- */
+.plugin-prompt { margin-top: 22px; padding-top: 16px; border-top: 1px solid #e6eedb; }
+.plugin-prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.plugin-prompt h2 { margin: 0; font-size: 15px; font-weight: 600; color: #2f4a3b; }
+.plugin-prompt > .plugin-note { margin-bottom: 10px; }
+.plugin-prompt-text {
+  display: block; width: 100%; min-height: 220px; max-height: 52vh; box-sizing: border-box; resize: vertical;
+  padding: 12px 14px; border: 1px solid #d6e2c5; border-radius: 12px;
+  background: #fbfdf6; color: #34463b;
+  font: 12.5px/1.7 "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+  tab-size: 2;
+}
+.plugin-prompt-text:focus { outline: none; border-color: #8fb07f; box-shadow: 0 0 0 3px rgba(127, 165, 111, .18); }
+.plugin-prompt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.plugin-prompt-foot .plugin-note { min-width: 0; overflow-wrap: anywhere; }
+.plugin-prompt-tools { display: inline-flex; gap: 8px; flex: none; }
+
+body.plugin-page .plugin-secondary { border-color: #c9dbb7; background: #fffef8; color: #43654c; }
+body.plugin-page .plugin-secondary:hover:not(:disabled) { background: #eef5e2; }
+body.plugin-page .plugin-secondary:disabled { opacity: .5; cursor: default; }
+.plugin-prompt .plugin-secondary { align-self: auto; padding: 6px 12px; }
+
+@media (max-width: 560px) {
+  body.plugin-page { padding: 18px 12px; }
+  .plugin-card { padding: 20px 18px; border-radius: 16px; }
+  .plugin-card-head { flex-wrap: wrap; }
+  .plugin-actions { gap: 8px; }
+  .plugin-prompt-head { flex-wrap: wrap; }
+  .plugin-prompt-foot { flex-wrap: wrap; }
+  .plugin-report li { flex-direction: column; gap: 2px; }
+  .plugin-report li em { text-align: left; }
+}

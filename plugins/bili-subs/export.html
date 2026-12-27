@@ -9,17 +9,34 @@
 <body class="plugin-page">
   <main class="plugin-card">
     <header class="plugin-card-head">
-      <h1>B站合集字幕导出</h1>
+      <h1>B站合集字幕导出 <small id="ver" class="plugin-ver"></small></h1>
       <span id="badge" class="plugin-badge"></span>
     </header>
     <p id="summary" class="plugin-note">正在读取导出任务…</p>
+    <p id="meta" class="plugin-meta"></p>
     <div class="plugin-actions">
       <button id="save" class="plugin-primary" type="button">选择文件夹并保存</button>
       <span id="status" class="plugin-note" role="status"></span>
     </div>
     <div class="plugin-progress" aria-hidden="true"><i id="progress"></i></div>
     <div id="report" class="plugin-report"></div>
-    <p class="plugin-foot">点保存后在系统弹窗里选中「桌面」，脚本会自动建一个合集同名子文件夹，字幕按「序号_标题.srt」写进去；选过一次后，同一个文件夹下次打开会停在上次的位置。</p>
+    <p id="foot" class="plugin-foot">点保存后在系统弹窗里选中「桌面」，脚本会自动建一个合集同名子文件夹，字幕按「序号_标题.txt」或「序号_标题.srt」写进去；选过一次后，同一个文件夹下次打开会停在上次的位置。</p>
+
+    <section class="plugin-prompt" aria-labelledby="prompt-title">
+      <div class="plugin-prompt-head">
+        <h2 id="prompt-title">AI 整理提示词</h2>
+        <button id="copyPrompt" class="plugin-secondary" type="button">复制提示词</button>
+      </div>
+      <p class="plugin-note">下载字幕后，把这段提示词连同字幕文本一起发给 AI，就能整理成规范的 Markdown 笔记。内容可直接在这里改，修改会保存在本机。</p>
+      <textarea id="promptText" class="plugin-prompt-text" spellcheck="false" rows="12" aria-labelledby="prompt-title"></textarea>
+      <div class="plugin-prompt-foot">
+        <span id="promptStatus" class="plugin-note" role="status"></span>
+        <span class="plugin-prompt-tools">
+          <button id="resetPrompt" class="plugin-secondary" type="button">恢复默认</button>
+          <button id="savePrompt" class="plugin-secondary" type="button">保存修改</button>
+        </span>
+      </div>
+    </section>
   </main>
   <script type="module" src="export.js"></script>
 </body>

@@ -1,7 +1,8 @@
 /* 插件宿主：把插件清单挂到右下角「自定义 ego」菜单里，并负责各插件的启用开关。
    宿主不认识任何插件内部，只约定插件对象的最小字段：
-     id / name / defaultEnabled / renderPanel(body, ctx)
-   ctx: { isEnabled(), setEnabled(bool), openPage(path) } */
+     id / name / version / defaultEnabled / renderPanel(body, ctx)
+   ctx: { isEnabled(), setEnabled(bool), openPage(path) }
+   version 为插件自己的版本号（各插件独立维护，与主页 manifest.version 无关）。 */
 
 import { PLUGINS } from "./registry.js";
 
@@ -21,13 +22,14 @@ export async function initPlugins() {
   dialog.className = "panel plugin-panel";
   dialog.innerHTML = `
     <div class="panel-heading">
-      <h2></h2>
+      <h2><span class="plugin-name"></span><span class="plugin-ver"></span></h2>
       <button class="close-button" type="button" aria-label="关闭">×</button>
     </div>
     <div class="plugin-body"></div>`;
   document.body.append(dialog);
 
-  const title = dialog.querySelector("h2");
+  const nameEl = dialog.querySelector(".plugin-name");
+  const verEl = dialog.querySelector(".plugin-ver");
   const body = dialog.querySelector(".plugin-body");
   const closeBtn = dialog.querySelector(".close-button");
 
@@ -67,11 +69,23 @@ export async function initPlugins() {
         await chrome.storage.local.set({ [STORE_KEY]: next });
         state = next;
       },
-      openPage: (path) => chrome.tabs.create({ url: chrome.runtime.getURL(path) }),
+      openPage: (path) => {
+        if (typeof path !== "string" || !path.startsWith("plugins/") || path.includes("..")) return;
+        chrome.tabs.create({ url: chrome.runtime.getURL(path) });
+      },
     };
-    title.textContent = plugin.name || plugin.id;
+    nameEl.textContent = plugin.name || plugin.id;
+    verEl.textContent = plugin.version ? `v${plugin.version}` : "";
     body.replaceChildren();
-    if (typeof plugin.renderPanel === "function") plugin.renderPanel(body, ctx);
+    try {
+      if (typeof plugin.renderPanel === "function") plugin.renderPanel(body, ctx);
+    } catch (error) {
+      console.error(`[青芽插件] ${plugin.id} 面板渲染失败：`, error);
+      const fail = document.createElement("p");
+      fail.className = "plugin-text";
+      fail.textContent = "插件面板加载失败，请重试。";
+      body.append(fail);
+    }
     if (!dialog.open) dialog.showModal();
   }
 }

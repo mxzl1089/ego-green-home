@@ -30,7 +30,7 @@
         "https://www.bilibili.com/video/*"
       ],
       "js": [
-        "plugins/bili-subs/srt.js",
+        "plugins/bili-subs/formats.js",
         "plugins/bili-subs/core.js",
         "plugins/bili-subs/content.js"
       ],
