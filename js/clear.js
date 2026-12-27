@@ -17,6 +17,15 @@ const defaultPrefs = () => ({
   types: Object.fromEntries(CLEAR_TYPES.map((type) => [type.id, type.defaultOn]))
 });
 
+export function normalizeClearPrefs(stored) {
+  if (!stored || typeof stored !== "object") return defaultPrefs();
+  const known = CLEAR_RANGES.map((item) => item.hours);
+  return {
+    hours: known.includes(Number(stored.hours)) ? Number(stored.hours) : CLEAR_DEFAULT_HOURS,
+    types: Object.fromEntries(CLEAR_TYPES.map((type) => [type.id, stored.types?.[type.id] ?? type.defaultOn]))
+  };
+}
+
 let prefs = defaultPrefs();
 /* 清理要几百毫秒到几秒，期间连点会重复调 browsingData.remove */
 let busy = false;
@@ -197,13 +206,7 @@ async function runClear() {
 
 export async function initClear() {
   const stored = await read(STORAGE_KEYS.clearPrefs, null);
-  if (stored && typeof stored === "object") {
-    const known = CLEAR_RANGES.map((item) => item.hours);
-    prefs = {
-      hours: known.includes(Number(stored.hours)) ? Number(stored.hours) : CLEAR_DEFAULT_HOURS,
-      types: Object.fromEntries(CLEAR_TYPES.map((type) => [type.id, stored.types?.[type.id] ?? type.defaultOn]))
-    };
-  }
+  prefs = normalizeClearPrefs(stored);
 
   renderControls();
 

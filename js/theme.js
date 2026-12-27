@@ -25,15 +25,17 @@ let hourTimer = 0;
 
 const isValid = (id) => THEMES.some((item) => item.id === id);
 const nameOf = (id) => THEMES.find((item) => item.id === id)?.name ?? id;
-const isDaylight = (hour) => hour >= THEME_AUTO.dayStart && hour < THEME_AUTO.nightStart;
+export const isDaylight = (hour) => hour >= THEME_AUTO.dayStart && hour < THEME_AUTO.nightStart;
 
-/* 当前真正生效的主题 id —— 自动模式下每次调用都重新按钟点算 */
-function resolveTheme() {
-  if (state.mode === "auto") {
-    return isDaylight(new Date().getHours()) ? THEME_AUTO.light : THEME_AUTO.dark;
+/* 当前真正生效的主题 id —— 自动模式下按钟点算，手动模式校验合法性后回退默认主题 */
+export function resolveThemeFor(current, hour = new Date().getHours()) {
+  if (current?.mode === "auto") {
+    return isDaylight(hour) ? THEME_AUTO.light : THEME_AUTO.dark;
   }
-  return isValid(state.theme) ? state.theme : FALLBACK;
+  return isValid(current?.theme) ? current.theme : FALLBACK;
 }
+
+const resolveTheme = () => resolveThemeFor(state);
 
 /* 首屏是「先画后算」的：chrome.storage 异步，等它回来页面已经白了。
    所以把上次生效的主题同步写进 localStorage，theme-init.js 在解析 HTML 时先刷上。
