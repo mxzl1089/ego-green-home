@@ -7,7 +7,7 @@
 <p align="center">一片浅绿的新标签页。安静，好看，只属于你。</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.8.0-8fbf9f" alt="version">
+  <img src="https://img.shields.io/badge/version-1.9.0-8fbf9f" alt="version">
   <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Ego%20Lite-8fbf9f" alt="platform">
   <img src="https://img.shields.io/badge/license-MIT-8fbf9f" alt="license">
 </p>
@@ -38,6 +38,8 @@
 **版本号**：`manifest.json` 里的 `version` 只跟青芽主页本身走；每个插件在自己的 `plugins/<id>/plugin.js` 里写 `version`，改插件只升插件版本，不动主页版本（浏览器加载扩展仍要求 manifest 有版本号，这是 Chrome 的规定）。
 
 **自己写插件**：三步 —— 新建 `plugins/<id>/`；在 `plugins/registry.js` 里 import 并加入 `PLUGINS`；需要注入网页的再在 `manifest.json` 的 `content_scripts` 加一条只匹配目标站点的记录。主页其它文件不用改。
+
+**开发校验**：`npm run lint`（ESLint 检查）、`npm test`（纯逻辑单测）、`npm run check`（lint + test）；架构与插件契约见 `docs/ARCHITECTURE.md`、`docs/PLUGIN_API.md`。
 
 ## 安装
 
