@@ -1,0 +1,9 @@
+{
+  "name": "qingya-tools",
+  "private": true,
+  "type": "module",
+  "description": "青芽开发辅助脚本（读取 ego 浏览器里扩展的本地存储）",
+  "dependencies": {
+    "classic-level": "^3.0.0"
+  }
+}

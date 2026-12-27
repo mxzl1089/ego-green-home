@@ -1,6 +1,10 @@
 # 本地备份 / 证据链，不随扩展发布
 orig/
 
+# 本地工具产物（ego 线上状态快照与依赖）
+tools/ego-state.json
+tools/node_modules/
+
 # 系统与编辑器
 .DS_Store
 Thumbs.db
