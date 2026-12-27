@@ -4,6 +4,7 @@ orig/
 # 本地工具产物（ego 线上状态快照与依赖）
 tools/ego-state.json
 tools/node_modules/
+node_modules/
 
 # 系统与编辑器
 .DS_Store
