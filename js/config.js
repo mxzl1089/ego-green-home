@@ -4,7 +4,8 @@ export const DEFAULT_GROUPS = [
   { title: "AI 助手", links: [
     { name: "DeepSeek", url: "https://chat.deepseek.com/" },
     { name: "ChatGPT", url: "https://chatgpt.com/" },
-    { name: "千问", url: "https://www.qianwen.com/" }
+    { name: "千问", url: "https://www.qianwen.com/" },
+    { name: "Gemini", url: "https://gemini.google.com/app" }
   ] },
   { title: "科研学习", links: [
     { name: "谷歌学术", url: "https://scholar.google.com/" },
