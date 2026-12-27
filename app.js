@@ -1,14 +1,16 @@
 /* 入口：只做装配，不写业务逻辑。
    各模块职责：
-     clock.js   时钟与今日进度
-     quotes.js  每日一句
-     motion.js  动效总开关（其他模块用它查询状态）
-     theme.js   主题：手动切换 / 按时间自动切换
-     clear.js   左下角清除浏览数据（二次确认，范围收窄）
-     album.js   右上角相册
-     links.js   快捷入口 + 设置面板 + 搜索地址解析
-     store.js   存储读写
-     config.js  默认数据与可调参数  */
+     clock.js          时钟与今日/今年进度
+     quotes.js         每日一句
+     motion.js         动效总开关（其他模块用它查询状态）
+     theme.js          主题：手动切换 / 按时间自动切换
+     clear.js          左下角一键清除浏览数据（按设置面板配置执行）
+     album.js          右上角相册
+     album-settings.js 相册设置面板
+     links.js          快捷入口 + 设置面板 + 搜索地址解析
+     store.js          存储读写
+     config.js         默认数据与可调参数
+     plugins/host.js   插件菜单与启用开关（动态加载） */
 
 import { $, $$ } from "./js/dom.js";
 import { initClock } from "./js/clock.js";
