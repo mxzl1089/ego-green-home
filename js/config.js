@@ -137,10 +137,10 @@ export const CLEAR_TYPES = [
      lowY / highY         贴地平线 / 最高点距窗口顶部的像素
    想调太阳走多宽、多高，只改这四个数，不用碰 clock.js。 */
 export const SUN_ARC = {
-  fromRight: 300,
-  toRight: 110,
-  lowY: 104,
-  highY: 64,
+  fromRight: 310,
+  toRight: 96,
+  lowY: 92,
+  highY: 54,
   baseX: 1240,  // SVG 里日轮的原始圆心，用来把屏幕坐标换算成位移量
   baseY: 150
 };

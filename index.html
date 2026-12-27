@@ -7,19 +7,20 @@
   <!-- 必须在样式表之前：同步把上次的主题刷到 <html>，深色主题才不会白闪一下 -->
   <script src="js/theme-init.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="atmosphere.css">
   <link rel="stylesheet" href="plugins/plugins.css">
 </head>
 <body>
   <svg class="garden" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fbfdf4"/>
-        <stop offset="0.62" stop-color="#f4f8eb"/>
-        <stop offset="1" stop-color="#edf5df"/>
+        <stop class="sky-top" offset="0" stop-color="#fbfdf4"/>
+        <stop class="sky-mid" offset="0.62" stop-color="#f4f8eb"/>
+        <stop class="sky-low" offset="1" stop-color="#edf5df"/>
       </linearGradient>
       <radialGradient id="sunGlow">
-        <stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/>
-        <stop offset="1" stop-color="#fff6cf" stop-opacity="0"/>
+        <stop class="sun-glow-a" offset="0" stop-color="#fff6cf" stop-opacity=".95"/>
+        <stop class="sun-glow-b" offset="1" stop-color="#fff6cf" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="moonGlow">
         <stop offset="0" stop-color="#c7d6c0" stop-opacity=".42"/>
@@ -27,161 +28,460 @@
         <stop offset="0.58" stop-color="#c7d6c0" stop-opacity=".12"/>
         <stop offset="1" stop-color="#c7d6c0" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="horizonMist" x1="0" y1="0" x2="0" y2="1">
+        <stop class="mist-top" offset="0" stop-color="#ffffff" stop-opacity="0"/>
+        <stop class="mist-mid" offset="0.55" stop-color="#ffffff" stop-opacity=".42"/>
+        <stop class="mist-low" offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="summerBeam" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff4b8" stop-opacity=".46"/>
+        <stop offset="0.65" stop-color="#fff7d1" stop-opacity=".16"/>
+        <stop offset="1" stop-color="#fff7d1" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="shootingGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff9dc" stop-opacity="0"/>
+        <stop offset="1" stop-color="#fff9dc" stop-opacity=".95"/>
+      </linearGradient>
+      <filter id="paperNoise" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
     </defs>
+
     <rect width="1440" height="900" fill="url(#sky)"/>
-    <g class="sun" id="sun">
-      <circle class="sun-glow" cx="1240" cy="150" r="210" fill="url(#sunGlow)"/>
-      <circle class="moon-glow" cx="1240" cy="150" r="150" fill="url(#moonGlow)"/>
-      <circle class="sun-core" cx="1240" cy="150" r="44"/>
-      <!-- 月牙：r=40 的真实圆弧 + 同一个 r 的弧挖掉右侧 32，两尖落在 (1256, 113.34/186.66) -->
-      <path class="moon-core" d="M1256 113.34A40 40 0 1 0 1256 186.66A40 40 0 0 1 1256 113.34Z" transform="rotate(-14 1240 150)"/>
-      <g class="sun-rays" fill="none" stroke="#efd489" stroke-width="4" stroke-linecap="round">
-        <path d="M1240 103v-13M1240 197v13M1193 150h-13M1287 150h13M1207 117l-9-9M1273 117l9-9M1207 183l-9 9M1273 183l9 9"/>
+
+    <!-- 远景层：星辰、天体、流云 -->
+    <g class="layer-far">
+      <g class="night-stars">
+        <circle class="star star-1" cx="118" cy="96" r="2.1"/>
+        <circle class="star star-2" cx="242" cy="68" r="1.5"/>
+        <circle class="star star-3" cx="356" cy="142" r="2.3"/>
+        <circle class="star star-4" cx="486" cy="78" r="1.6"/>
+        <circle class="star star-5" cx="614" cy="118" r="2.0"/>
+        <circle class="star star-2" cx="754" cy="66" r="2.4"/>
+        <circle class="star star-1" cx="888" cy="132" r="1.6"/>
+        <circle class="star star-4" cx="1018" cy="82" r="2.2"/>
+        <circle class="star star-3" cx="1132" cy="162" r="1.5"/>
+        <circle class="star star-5" cx="1338" cy="92" r="2.3"/>
+        <circle class="star star-2" cx="182" cy="218" r="1.7"/>
+        <circle class="star star-4" cx="438" cy="208" r="1.9"/>
+        <circle class="star star-1" cx="826" cy="198" r="1.6"/>
+        <circle class="star star-3" cx="1266" cy="238" r="1.9"/>
+        <circle class="star star-5" cx="72" cy="274" r="1.5"/>
+        <circle class="star star-1" cx="312" cy="296" r="1.4"/>
+        <circle class="star star-4" cx="566" cy="264" r="1.5"/>
+        <circle class="star star-2" cx="964" cy="252" r="1.7"/>
+        <circle class="star star-3" cx="1384" cy="186" r="1.6"/>
+        <circle class="star star-5" cx="690" cy="176" r="1.4"/>
+        <!-- 补充细碎星辰，铺满两侧与高空 -->
+        <circle class="star star-2" cx="48" cy="148" r="1.7"/>
+        <circle class="star star-4" cx="164" cy="52" r="1.9"/>
+        <circle class="star star-1" cx="298" cy="184" r="1.5"/>
+        <circle class="star star-3" cx="412" cy="48" r="1.6"/>
+        <circle class="star star-5" cx="546" cy="148" r="1.4"/>
+        <circle class="star star-2" cx="658" cy="44" r="1.8"/>
+        <circle class="star star-1" cx="792" cy="112" r="1.5"/>
+        <circle class="star star-4" cx="932" cy="54" r="2.0"/>
+        <circle class="star star-3" cx="1064" cy="188" r="1.5"/>
+        <circle class="star star-5" cx="1196" cy="58" r="1.8"/>
+        <circle class="star star-1" cx="1408" cy="124" r="1.9"/>
+        <circle class="star star-2" cx="96" cy="342" r="1.4"/>
+        <circle class="star star-4" cx="226" cy="322" r="1.6"/>
+        <circle class="star star-3" cx="492" cy="308" r="1.3"/>
+        <circle class="star star-5" cx="916" cy="316" r="1.4"/>
+        <circle class="star star-1" cx="1174" cy="296" r="1.6"/>
+        <circle class="star star-2" cx="1346" cy="272" r="1.7"/>
+        <circle class="star star-4" cx="1412" cy="336" r="1.4"/>
+        <!-- 8 颗四角星芒 -->
+        <path class="star star-sparkle star-3" d="M210 132l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <path class="star star-sparkle star-1" d="M684 86l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"/>
+        <path class="star star-sparkle star-4" d="M1086 116l1.8 5.4 5.4 1.8-5.4 1.8-1.8 5.4-1.8-5.4-5.4-1.8 5.4-1.8z"/>
+        <path class="star star-sparkle star-2" d="M1308 158l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <path class="star star-sparkle star-5" d="M84 196l1.8 5.4 5.4 1.8-5.4 1.8-1.8 5.4-1.8-5.4-5.4-1.8 5.4-1.8z"/>
+        <path class="star star-sparkle star-2" d="M446 122l1.6 4.8 4.8 1.6-4.8 1.6-1.6 4.8-1.6-4.8-4.8-1.6 4.8-1.6z"/>
+        <path class="star star-sparkle star-1" d="M962 168l1.8 5.4 5.4 1.8-5.4 1.8-1.8 5.4-1.8-5.4-5.4-1.8 5.4-1.8z"/>
+        <path class="star star-sparkle star-3" d="M1376 234l1.6 4.8 4.8 1.6-4.8 1.6-1.6 4.8-1.6-4.8-4.8-1.6 4.8-1.6z"/>
+        <!-- 偶发流星 -->
+        <g class="shooting-star shooting-a">
+          <line x1="0" y1="0" x2="96" y2="0" stroke="url(#shootingGrad)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="96" cy="0" r="2.2" fill="#fffdf0"/>
+        </g>
+        <g class="shooting-star shooting-b">
+          <line x1="0" y1="0" x2="78" y2="0" stroke="url(#shootingGrad)" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="78" cy="0" r="1.8" fill="#fffdf0"/>
+        </g>
       </g>
-      <g class="face" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-        <path d="M1225 143q6-7 12 0M1243 143q6-7 12 0"/>
-        <path d="M1232 157q8 8 16 0"/>
-        <ellipse cx="1216" cy="154" rx="5" ry="3.2" fill="currentColor" stroke="none" opacity=".35"/>
-        <ellipse cx="1264" cy="154" rx="5" ry="3.2" fill="currentColor" stroke="none" opacity=".35"/>
+      <!-- 夜空点击许愿流星层（动态插入、播完自动清理） -->
+      <g id="wish-layer" aria-hidden="true"></g>
+
+      <!-- 夏季柔光丁达尔光束（仅夏天的非夜晚时段显现） -->
+      <g class="summer-rays" aria-hidden="true">
+        <polygon class="ray ray-1" points="1040,0 1160,0 820,820 620,820" fill="url(#summerBeam)"/>
+        <polygon class="ray ray-2" points="1220,0 1360,0 1060,820 880,820" fill="url(#summerBeam)"/>
+        <polygon class="ray ray-3" points="860,0 945,0 560,820 430,820" fill="url(#summerBeam)"/>
       </g>
-      <circle class="moon-star" cx="1298" cy="104" r="3.5"/>
-      <circle class="moon-star" cx="1186" cy="118" r="2.2"/>
-    </g>
 
-    <g class="cloud cloud-a" fill="#ffffff" opacity=".58">
-      <ellipse cx="292" cy="126" rx="62" ry="20"/>
-      <ellipse cx="338" cy="112" rx="44" ry="24"/>
-      <ellipse cx="248" cy="114" rx="34" ry="17"/>
-    </g>
-    <g class="cloud cloud-b" fill="#ffffff" opacity=".42">
-      <ellipse cx="1010" cy="244" rx="50" ry="15"/>
-      <ellipse cx="1048" cy="232" rx="32" ry="18"/>
-      <ellipse cx="978" cy="234" rx="26" ry="13"/>
-    </g>
-    <g class="cloud cloud-c" fill="#ffffff" opacity=".34">
-      <ellipse cx="620" cy="92" rx="42" ry="13"/>
-      <ellipse cx="650" cy="82" rx="26" ry="15"/>
-    </g>
-
-    <path d="M0 742Q180 682 360 760T740 752T1100 758T1440 730V900H0Z" fill="#e8f1d9" opacity=".85"/>
-    <path d="M0 770Q170 700 355 795T740 785T1100 788T1440 765V900H0Z" fill="#e4efce"/>
-    <path d="M0 830Q230 755 440 838T860 824T1440 820V900H0Z" fill="#d8e8bd"/>
-
-    <g fill="none" stroke="#a6c48d" stroke-width="5" stroke-linecap="round">
-      <path d="M75 850Q42 752 84 680M80 760Q120 714 146 728M65 795Q25 753 15 770"/>
-      <path d="M1350 852Q1375 741 1338 665M1354 767Q1312 728 1292 746M1362 804Q1404 756 1426 773"/>
-    </g>
-    <g fill="#b8d39c">
-      <ellipse cx="137" cy="721" rx="28" ry="12" transform="rotate(-25 137 721)"/>
-      <ellipse cx="25" cy="766" rx="25" ry="11" transform="rotate(30 25 766)"/>
-      <ellipse cx="1300" cy="738" rx="28" ry="12" transform="rotate(25 1300 738)"/>
-      <ellipse cx="1418" cy="767" rx="25" ry="11" transform="rotate(-30 1418 767)"/>
-    </g>
-
-    <g class="frog" transform="translate(108 694) scale(.82)" opacity=".9">
-      <ellipse cx="95" cy="168" rx="98" ry="21" fill="#b5ce97"/>
-      <ellipse cx="95" cy="145" rx="66" ry="49" fill="#badb9f"/>
-      <g class="frog-eyes">
-        <circle cx="56" cy="101" r="30" fill="#badb9f"/>
-        <circle cx="134" cy="101" r="30" fill="#badb9f"/>
-        <circle cx="56" cy="101" r="17" fill="#fffdf0"/>
-        <circle cx="134" cy="101" r="17" fill="#fffdf0"/>
-        <circle cx="59" cy="104" r="7" fill="#3c6043"/>
-        <circle cx="131" cy="104" r="7" fill="#3c6043"/>
-        <circle cx="61" cy="101" r="2" fill="#fff"/>
-        <circle cx="133" cy="101" r="2" fill="#fff"/>
+      <!-- 太阳与月亮独立双轨（西落东升，互不瞬移） -->
+      <g class="celestial sun" id="sun" data-active="true">
+        <circle class="sun-glow" cx="1240" cy="150" r="210" fill="url(#sunGlow)"/>
+        <g class="sun-body">
+          <circle class="celestial-hit" cx="1240" cy="150" r="60" fill="transparent" pointer-events="all"/>
+          <circle class="sun-core" cx="1240" cy="150" r="44"/>
+          <g class="sun-rays" fill="none" stroke="#efd489" stroke-width="4" stroke-linecap="round">
+            <path d="M1240 103v-13M1240 197v13M1193 150h-13M1287 150h13M1207 117l-9-9M1273 117l9-9M1207 183l-9 9M1273 183l9 9"/>
+          </g>
+          <g class="face" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M1225 143q6-7 12 0M1243 143q6-7 12 0"/>
+            <path d="M1232 157q8 8 16 0"/>
+            <ellipse cx="1216" cy="154" rx="5" ry="3.2" fill="currentColor" stroke="none" opacity=".35"/>
+            <ellipse cx="1264" cy="154" rx="5" ry="3.2" fill="currentColor" stroke="none" opacity=".35"/>
+          </g>
+        </g>
       </g>
-      <path d="M81 140Q95 151 109 140" fill="none" stroke="#52794b" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="62" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
-      <ellipse cx="128" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
-      <path d="M46 151Q28 164 35 178M144 151Q163 164 156 178" fill="none" stroke="#92b97d" stroke-width="14" stroke-linecap="round"/>
-      <path d="M71 153L95 167L119 153V193L95 180L71 193Z" fill="#fff9df" stroke="#c5c893" stroke-width="2"/>
-      <path d="M95 167V180" stroke="#c5c893" stroke-width="2"/>
-      <g transform="translate(169 49)"><g class="butterfly">
-        <ellipse cx="-7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(-35)"/>
-        <ellipse cx="7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(35)"/>
-        <path d="M0-5V9" stroke="#8c885c" stroke-width="3" stroke-linecap="round"/>
+      <g class="celestial moon" id="moon" data-active="false">
+        <circle class="moon-glow" cx="1240" cy="150" r="150" fill="url(#moonGlow)"/>
+        <g class="moon-body">
+          <circle class="celestial-hit" cx="1240" cy="150" r="60" fill="transparent" pointer-events="all"/>
+          <!-- 月牙：r=40 的真实圆弧 + 同一个 r 的弧挖掉右侧 32，两尖落在 (1256, 113.34/186.66) -->
+          <path class="moon-core" d="M1256 113.34A40 40 0 1 0 1256 186.66A40 40 0 0 1 1256 113.34Z" transform="rotate(-14 1240 150)"/>
+          <!-- 极淡月面质感与安静闭眼睡颜 -->
+          <circle cx="1216" cy="134" r="4.8" fill="#d8c99e" opacity=".28"/>
+          <circle cx="1225" cy="171" r="3.2" fill="#d8c99e" opacity=".24"/>
+          <g class="moon-face" fill="none" stroke="#857757" stroke-linecap="round">
+            <path d="M1213 150q5 5 10 0" stroke-width="2.1"/>
+            <path d="M1218 161q4 3.4 8 0" stroke-width="1.9"/>
+            <ellipse cx="1212" cy="157" rx="4.2" ry="2.6" fill="#e5a69c" stroke="none" opacity=".55"/>
+          </g>
+          <!-- 绘本风尖顶睡帽 + 奶白帽檐与毛球 -->
+          <g class="moon-cap-group">
+            <path class="moon-cap" d="M1224 117C1231 94 1256 90 1275 106C1261 108 1255 113 1252 121Z"/>
+            <path class="moon-cap-brim" d="M1222 118Q1238 112 1254 121" fill="none" stroke="#f7f2e3" stroke-width="5.2" stroke-linecap="round"/>
+            <circle class="moon-cap-pom" cx="1277" cy="108" r="4.6" fill="#f7f2e3"/>
+          </g>
+          <circle class="moon-star" cx="1298" cy="104" r="3.5"/>
+          <circle class="moon-star" cx="1186" cy="118" r="2.2"/>
+          <!-- 点击月亮时从睡颜上方飘起并渐隐的 z · z · Z -->
+          <g class="moon-zzz" aria-hidden="true">
+            <text class="zzz-1" x="1229" y="146">z</text>
+            <text class="zzz-2" x="1233" y="140">z</text>
+            <text class="zzz-3" x="1237" y="133">Z</text>
+          </g>
+        </g>
+      </g>
+
+      <!-- 6 朵层次流云（其中 5 朵开阔云支持轻点掉应季小粒子；cloud-b 专作日月柔纱不抢点击） -->
+      <g class="cloud cloud-a cloud-toy" fill="#ffffff" opacity=".58">
+        <g class="cloud-puff">
+          <ellipse cx="292" cy="126" rx="62" ry="20"/>
+          <ellipse cx="338" cy="112" rx="44" ry="24"/>
+          <ellipse cx="248" cy="114" rx="34" ry="17"/>
+        </g>
+        <g class="cloud-drops" aria-hidden="true">
+          <circle class="cdrop cdrop-1" cx="264" cy="144" r="3.2"/>
+          <circle class="cdrop cdrop-2" cx="294" cy="148" r="2.6"/>
+          <circle class="cdrop cdrop-3" cx="322" cy="145" r="3.0"/>
+          <circle class="cdrop cdrop-4" cx="348" cy="142" r="2.3"/>
+        </g>
+      </g>
+      <g class="cloud cloud-b" fill="#ffffff" opacity=".52">
+        <ellipse cx="1048" cy="176" rx="56" ry="16"/>
+        <ellipse cx="1088" cy="164" rx="36" ry="19"/>
+        <ellipse cx="1012" cy="168" rx="30" ry="14"/>
+      </g>
+      <g class="cloud cloud-c cloud-toy" fill="#ffffff" opacity=".38">
+        <g class="cloud-puff">
+          <ellipse cx="620" cy="92" rx="44" ry="13"/>
+          <ellipse cx="652" cy="82" rx="28" ry="15"/>
+          <ellipse cx="592" cy="86" rx="22" ry="11"/>
+        </g>
+        <g class="cloud-drops" aria-hidden="true">
+          <circle class="cdrop cdrop-1" cx="602" cy="105" r="2.6"/>
+          <circle class="cdrop cdrop-2" cx="626" cy="108" r="2.2"/>
+          <circle class="cdrop cdrop-3" cx="650" cy="106" r="2.5"/>
+        </g>
+      </g>
+      <g class="cloud cloud-d cloud-toy" fill="#ffffff" opacity=".46">
+        <g class="cloud-puff">
+          <ellipse cx="114" cy="218" rx="52" ry="16"/>
+          <ellipse cx="152" cy="206" rx="34" ry="18"/>
+          <ellipse cx="78" cy="210" rx="28" ry="13"/>
+        </g>
+        <g class="cloud-drops" aria-hidden="true">
+          <circle class="cdrop cdrop-1" cx="88" cy="234" r="2.8"/>
+          <circle class="cdrop cdrop-2" cx="116" cy="238" r="2.4"/>
+          <circle class="cdrop cdrop-3" cx="144" cy="235" r="2.7"/>
+        </g>
+      </g>
+      <g class="cloud cloud-e cloud-toy" fill="#ffffff" opacity=".48">
+        <g class="cloud-puff">
+          <ellipse cx="1332" cy="214" rx="50" ry="15"/>
+          <ellipse cx="1366" cy="202" rx="32" ry="17"/>
+          <ellipse cx="1298" cy="206" rx="26" ry="12"/>
+        </g>
+        <g class="cloud-drops" aria-hidden="true">
+          <circle class="cdrop cdrop-1" cx="1308" cy="230" r="2.8"/>
+          <circle class="cdrop cdrop-2" cx="1334" cy="234" r="2.4"/>
+          <circle class="cdrop cdrop-3" cx="1360" cy="231" r="2.7"/>
+        </g>
+      </g>
+      <g class="cloud cloud-f cloud-toy" fill="#ffffff" opacity=".34">
+        <g class="cloud-puff">
+          <ellipse cx="836" cy="144" rx="40" ry="12"/>
+          <ellipse cx="864" cy="135" rx="25" ry="14"/>
+          <ellipse cx="810" cy="139" rx="20" ry="10"/>
+        </g>
+        <g class="cloud-drops" aria-hidden="true">
+          <circle class="cdrop cdrop-1" cx="818" cy="158" r="2.5"/>
+          <circle class="cdrop cdrop-2" cx="842" cy="161" r="2.2"/>
+          <circle class="cdrop cdrop-3" cx="862" cy="158" r="2.4"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- 中景层：远中近三层草坡与空气透视薄雾 -->
+    <g class="layer-mid">
+      <path class="hill hill-far" d="M0 742Q180 682 360 760T740 752T1100 758T1440 730V900H0Z" fill="#e8f1d9" opacity=".85"/>
+      <rect class="mist-band" x="0" y="650" width="1440" height="200" fill="url(#horizonMist)"/>
+      <path class="hill hill-mid" d="M0 770Q170 700 355 795T740 785T1100 788T1440 765V900H0Z" fill="#e4efce"/>
+      <path class="hill hill-near" d="M0 830Q230 755 440 838T860 824T1440 820V900H0Z" fill="#d8e8bd"/>
+    </g>
+
+    <!-- 前景层：芦苇、小青蛙、蝴蝶、花草、蘑菇与四季微粒子 -->
+    <g class="layer-near">
+      <g class="reed reed-left">
+        <g class="reed-stem" fill="none" stroke="#a6c48d" stroke-width="5" stroke-linecap="round">
+          <path d="M75 850Q42 752 84 680M80 760Q120 714 146 728M65 795Q25 753 15 770"/>
+        </g>
+        <g class="reed-leaf" fill="#b8d39c">
+          <ellipse cx="137" cy="721" rx="28" ry="12" transform="rotate(-25 137 721)"/>
+          <ellipse cx="25" cy="766" rx="25" ry="11" transform="rotate(30 25 766)"/>
+        </g>
+      </g>
+      <g class="reed reed-right">
+        <g class="reed-stem" fill="none" stroke="#a6c48d" stroke-width="5" stroke-linecap="round">
+          <path d="M1350 852Q1375 741 1338 665M1354 767Q1312 728 1292 746M1362 804Q1404 756 1426 773"/>
+        </g>
+        <g class="reed-leaf" fill="#b8d39c">
+          <ellipse cx="1300" cy="738" rx="28" ry="12" transform="rotate(25 1300 738)"/>
+          <ellipse cx="1418" cy="767" rx="25" ry="11" transform="rotate(-30 1418 767)"/>
+        </g>
+      </g>
+
+      <g class="frog" transform="translate(108 694) scale(.82)" opacity=".9">
+        <g class="frog-body">
+          <ellipse cx="95" cy="168" rx="98" ry="21" fill="#b5ce97"/>
+          <ellipse cx="95" cy="145" rx="66" ry="49" fill="#badb9f"/>
+          <g class="frog-eyes">
+            <circle cx="56" cy="101" r="30" fill="#badb9f"/>
+            <circle cx="134" cy="101" r="30" fill="#badb9f"/>
+            <circle cx="56" cy="101" r="17" fill="#fffdf0"/>
+            <circle cx="134" cy="101" r="17" fill="#fffdf0"/>
+            <circle cx="59" cy="104" r="7" fill="#3c6043"/>
+            <circle cx="131" cy="104" r="7" fill="#3c6043"/>
+            <circle cx="61" cy="101" r="2" fill="#fff"/>
+            <circle cx="133" cy="101" r="2" fill="#fff"/>
+          </g>
+          <path d="M81 140Q95 151 109 140" fill="none" stroke="#52794b" stroke-width="4" stroke-linecap="round"/>
+          <ellipse class="frog-cheek" cx="62" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
+          <ellipse class="frog-cheek" cx="128" cy="137" rx="10" ry="6" fill="#e3b9a1"/>
+          <path d="M46 151Q28 164 35 178M144 151Q163 164 156 178" fill="none" stroke="#92b97d" stroke-width="14" stroke-linecap="round"/>
+          <path d="M71 153L95 167L119 153V193L95 180L71 193Z" fill="#fff9df" stroke="#c5c893" stroke-width="2"/>
+          <path d="M95 167V180" stroke="#c5c893" stroke-width="2"/>
+        </g>
+        <path class="frog-heart" d="M95 56c-4.5-7.2-15.5-5.4-15.5 2.7 0 7.2 10 12.8 15.5 18 5.5-5.2 15.5-10.8 15.5-18 0-8.1-11-9.9-15.5-2.7Z" aria-hidden="true"/>
+        <g transform="translate(169 49)"><g class="butterfly-flight"><g class="butterfly">
+          <g class="wing wing-l"><ellipse cx="-7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(-35)"/></g>
+          <g class="wing wing-r"><ellipse cx="7" cy="0" rx="9" ry="13" fill="#f0d598" transform="rotate(35)"/></g>
+          <path d="M0-5V9" stroke="#8c885c" stroke-width="3" stroke-linecap="round"/>
+        </g></g></g>
+      </g>
+
+      <g transform="translate(232 806)"><g class="flower flower-a">
+        <path d="M0 34V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="0" cy="-4" r="9" fill="#fff6d8"/>
+        <circle cx="0" cy="-4" r="3.5" fill="#e5c977"/>
+        <ellipse cx="-9" cy="16" rx="10" ry="4.5" fill="#b7d29e" transform="rotate(-28 -9 16)"/>
       </g></g>
-    </g>
-
-    <g transform="translate(232 806)"><g class="flower flower-a">
-      <path d="M0 34V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="0" cy="-4" r="9" fill="#fff6d8"/>
-      <circle cx="0" cy="-4" r="3.5" fill="#e5c977"/>
-      <ellipse cx="-9" cy="16" rx="10" ry="4.5" fill="#b7d29e" transform="rotate(-28 -9 16)"/>
-    </g></g>
-    <g transform="translate(1186 830)"><g class="flower flower-b">
-      <path d="M0 30V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="0" cy="-4" r="8" fill="#f7dfe6"/>
-      <circle cx="0" cy="-4" r="3" fill="#e5b9a1"/>
-      <ellipse cx="9" cy="15" rx="9" ry="4" fill="#b7d29e" transform="rotate(28 9 15)"/>
-    </g></g>
-    <g fill="#f8f3d3" stroke="#d4d7a8" stroke-width="2">
-      <circle cx="1240" cy="774" r="9"/><circle cx="1264" cy="799" r="7"/><circle cx="1199" cy="818" r="8"/>
-    </g>
-
-    <!-- 底部草坡细节：草丛、蘑菇、卵石、小花，填满青蛙下面那条空带 -->
-    <g fill="none" stroke="#a9c78f" stroke-width="4" stroke-linecap="round" opacity=".8">
-      <path d="M330 900Q324 866 342 844M346 900Q350 870 368 856M310 900Q304 874 290 862"/>
-      <path d="M700 900Q694 862 712 840M718 900Q724 868 742 856M684 900Q676 872 660 860"/>
-      <path d="M1046 900Q1040 862 1058 840M1062 900Q1068 868 1086 854M1030 900Q1022 872 1008 860"/>
-      <path d="M1332 900Q1324 866 1342 846M1350 900Q1356 870 1374 858"/>
-      <path d="M186 900Q180 874 196 858M202 900Q208 878 224 868M162 900Q156 878 142 868"/>
-    </g>
-
-    <g opacity=".9">
-      <g transform="translate(596 852)">
-        <path d="M0 40V14" stroke="#f1e8d3" stroke-width="10" stroke-linecap="round"/>
-        <path d="M-24 16C-24 -6 24 -6 24 16Z" fill="#e7b9a3"/>
-        <circle cx="-9" cy="7" r="3.2" fill="#fbf3e7"/>
-        <circle cx="8" cy="3" r="2.6" fill="#fbf3e7"/>
-        <circle cx="2" cy="11" r="2" fill="#fbf3e7"/>
+      <g transform="translate(1186 830)"><g class="flower flower-b">
+        <path d="M0 30V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="0" cy="-4" r="8" fill="#f7dfe6"/>
+        <circle cx="0" cy="-4" r="3" fill="#e5b9a1"/>
+        <ellipse cx="9" cy="15" rx="9" ry="4" fill="#b7d29e" transform="rotate(28 9 15)"/>
+      </g></g>
+      <g fill="#f8f3d3" stroke="#d4d7a8" stroke-width="2">
+        <circle cx="1240" cy="774" r="9"/><circle cx="1264" cy="799" r="7"/><circle cx="1199" cy="818" r="8"/>
       </g>
-      <g transform="translate(972 872) scale(.78)">
-        <path d="M0 32V12" stroke="#f2e9d2" stroke-width="9" stroke-linecap="round"/>
-        <path d="M-20 14C-20 -5 20 -5 20 14Z" fill="#e3c3ac"/>
-        <circle cx="-7" cy="6" r="2.6" fill="#fbf3e7"/>
+
+      <!-- 底部草坡细节：草丛、蘑菇、卵石、小花，填满青蛙下面那条空带 -->
+      <g class="grass-tufts" fill="none" stroke="#a9c78f" stroke-width="4" stroke-linecap="round" opacity=".8">
+        <path d="M330 900Q324 866 342 844M346 900Q350 870 368 856M310 900Q304 874 290 862"/>
+        <path d="M700 900Q694 862 712 840M718 900Q724 868 742 856M684 900Q676 872 660 860"/>
+        <path d="M1046 900Q1040 862 1058 840M1062 900Q1068 868 1086 854M1030 900Q1022 872 1008 860"/>
+        <path d="M1332 900Q1324 866 1342 846M1350 900Q1356 870 1374 858"/>
+        <path d="M186 900Q180 874 196 858M202 900Q208 878 224 868M162 900Q156 878 142 868"/>
+      </g>
+
+      <g opacity=".92">
+        <g transform="translate(596 852)">
+          <g class="mushroom">
+            <circle class="toy-hit" cx="0" cy="16" r="34" fill="transparent" pointer-events="all"/>
+            <g class="mushroom-body">
+              <path d="M0 40V14" stroke="#f1e8d3" stroke-width="10" stroke-linecap="round"/>
+              <path d="M-24 16C-24 -6 24 -6 24 16Z" fill="#e7b9a3"/>
+              <circle cx="-9" cy="7" r="3.2" fill="#fbf3e7"/>
+              <circle cx="8" cy="3" r="2.6" fill="#fbf3e7"/>
+              <circle cx="2" cy="11" r="2" fill="#fbf3e7"/>
+            </g>
+            <g class="mushroom-spores" aria-hidden="true">
+              <circle class="spore-1" cx="-6" cy="-2" r="2.8"/>
+              <circle class="spore-2" cx="2" cy="-4" r="2.2"/>
+              <circle class="spore-3" cx="9" cy="-1" r="2.6"/>
+              <circle class="spore-4" cx="-1" cy="-3" r="1.9"/>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(972 872) scale(.78)">
+          <g class="mushroom">
+            <circle class="toy-hit" cx="0" cy="14" r="32" fill="transparent" pointer-events="all"/>
+            <g class="mushroom-body">
+              <path d="M0 32V12" stroke="#f2e9d2" stroke-width="9" stroke-linecap="round"/>
+              <path d="M-20 14C-20 -5 20 -5 20 14Z" fill="#e3c3ac"/>
+              <circle cx="-7" cy="6" r="2.6" fill="#fbf3e7"/>
+            </g>
+            <g class="mushroom-spores" aria-hidden="true">
+              <circle class="spore-1" cx="-5" cy="-2" r="2.6"/>
+              <circle class="spore-2" cx="2" cy="-4" r="2.0"/>
+              <circle class="spore-3" cx="8" cy="-1" r="2.4"/>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <g fill="#dfe8cc" stroke="#cbd8b4" stroke-width="2" opacity=".85">
+        <ellipse cx="470" cy="886" rx="17" ry="8"/>
+        <ellipse cx="505" cy="893" rx="11" ry="6"/>
+        <ellipse cx="437" cy="894" rx="9" ry="5"/>
+      </g>
+
+      <g transform="translate(818 838)"><g class="flower flower-c">
+        <path d="M0 34V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#f8ecc8">
+          <circle cx="-7" cy="-6" r="6"/><circle cx="7" cy="-6" r="6"/><circle cx="0" cy="-14" r="6"/>
+          <circle cx="-8" cy="2" r="6"/><circle cx="8" cy="2" r="6"/>
+        </g>
+        <circle cx="0" cy="-5" r="4" fill="#e8cf8d"/>
+        <ellipse cx="-9" cy="18" rx="10" ry="4.5" fill="#b7d29e" transform="rotate(-26 -9 18)"/>
+      </g></g>
+
+      <g transform="translate(1122 848) scale(.85)"><g class="flower flower-d">
+        <path d="M0 32V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#f2dfe6">
+          <circle cx="-6" cy="-5" r="5.5"/><circle cx="6" cy="-5" r="5.5"/><circle cx="0" cy="-12" r="5.5"/><circle cx="0" cy="3" r="5.5"/>
+        </g>
+        <circle cx="0" cy="-4" r="3.2" fill="#e5b9a1"/>
+      </g></g>
+
+      <g fill="#e9dcc4" opacity=".7">
+        <ellipse cx="560" cy="812" rx="9" ry="4" transform="rotate(-18 560 812)"/>
+        <ellipse cx="930" cy="836" rx="8" ry="3.6" transform="rotate(24 930 836)"/>
+        <ellipse cx="1250" cy="882" rx="7" ry="3.2" transform="rotate(-32 1250 882)"/>
+      </g>
+
+      <g class="fireflies" aria-hidden="true">
+        <circle class="firefly firefly-a" cx="360" cy="540" r="4.0" fill="#ffe98a"/>
+        <circle class="firefly firefly-b" cx="840" cy="588" r="3.2" fill="#fff0ad"/>
+        <circle class="firefly firefly-c" cx="1110" cy="532" r="4.2" fill="#ffe67d"/>
+        <circle class="firefly firefly-d" cx="215" cy="618" r="3.4" fill="#fff1b3"/>
+        <circle class="firefly firefly-e" cx="650" cy="648" r="3.6" fill="#ffe98a"/>
+        <circle class="firefly firefly-f" cx="1276" cy="608" r="3.2" fill="#fff0ad"/>
+        <circle class="firefly firefly-g" cx="508" cy="482" r="2.9" fill="#ffe98a"/>
+        <circle class="firefly firefly-h" cx="984" cy="456" r="3.4" fill="#fff2b8"/>
+        <circle class="firefly firefly-i" cx="126" cy="508" r="3.0" fill="#ffe67d"/>
+        <circle class="firefly firefly-j" cx="1364" cy="518" r="3.3" fill="#fff0ad"/>
+      </g>
+
+      <g class="leaf-float leaf-a" fill="#c7dcae" opacity=".7"><ellipse cx="470" cy="330" rx="13" ry="5" transform="rotate(-24 470 330)"/></g>
+      <g class="leaf-float leaf-b" fill="#d9e6bd" opacity=".65"><ellipse cx="930" cy="490" rx="11" ry="4.5" transform="rotate(18 930 490)"/></g>
+      <g class="leaf-float leaf-c" fill="#cddfb0" opacity=".55"><ellipse cx="720" cy="196" rx="9" ry="4" transform="rotate(36 720 196)"/></g>
+      <g class="leaf-float leaf-d" fill="#d4e2b8" opacity=".6"><ellipse cx="320" cy="460" rx="10" ry="4.2" transform="rotate(-30 320 460)"/></g>
+      <g class="leaf-float leaf-e" fill="#c8ddad" opacity=".55"><ellipse cx="1140" cy="350" rx="11" ry="4.4" transform="rotate(24 1140 350)"/></g>
+
+      <!-- 春季樱花花瓣粒子（带缺口的真实花瓣轮廓） -->
+      <g class="season-petals" aria-hidden="true">
+        <g transform="translate(95 -20)"><path class="petal petal-1" d="M0-8C5-6 7 0 4 7C1 5 0 4 0 4C0 4-1 5-4 7C-7 0-5-6 0-8Z" fill="#f39cb7"/></g>
+        <g transform="translate(210 -32)"><path class="petal petal-2" d="M0-7C4.5-5 6 0 3.5 6C1 4.5 0 3.5 0 3.5C0 3.5-1 4.5-3.5 6C-6 0-4.5-5 0-7Z" fill="#f7b3c8"/></g>
+        <g transform="translate(340 -16)"><path class="petal petal-3" d="M0-8.5C5.5-6.5 7.5 0 4 7.5C1 5.5 0 4 0 4C0 4-1 5.5-4 7.5C-7.5 0-5.5-6.5 0-8.5Z" fill="#ec8aa8"/></g>
+        <g transform="translate(470 -28)"><path class="petal petal-4" d="M0-6.5C4-5 5.5 0 3 5.5C1 4 0 3 0 3C0 3-1 4-3 5.5C-5.5 0-4-5 0-6.5Z" fill="#f8bfd1"/></g>
+        <g transform="translate(595 -18)"><path class="petal petal-5" d="M0-8C5-6 7 0 4 7C1 5 0 4 0 4C0 4-1 5-4 7C-7 0-5-6 0-8Z" fill="#f298b4"/></g>
+        <g transform="translate(720 -36)"><path class="petal petal-6" d="M0-7C4.5-5 6 0 3.5 6C1 4.5 0 3.5 0 3.5C0 3.5-1 4.5-3.5 6C-6 0-4.5-5 0-7Z" fill="#f6adc3"/></g>
+        <g transform="translate(845 -22)"><path class="petal petal-7" d="M0-8C5-6 7 0 4 7C1 5 0 4 0 4C0 4-1 5-4 7C-7 0-5-6 0-8Z" fill="#eb88a6"/></g>
+        <g transform="translate(970 -30)"><path class="petal petal-8" d="M0-6.5C4-5 5.5 0 3 5.5C1 4 0 3 0 3C0 3-1 4-3 5.5C-5.5 0-4-5 0-6.5Z" fill="#f9c2d3"/></g>
+        <g transform="translate(1095 -14)"><path class="petal petal-9" d="M0-8.5C5.5-6.5 7.5 0 4 7.5C1 5.5 0 4 0 4C0 4-1 5.5-4 7.5C-7.5 0-5.5-6.5 0-8.5Z" fill="#f39cb7"/></g>
+        <g transform="translate(1210 -26)"><path class="petal petal-10" d="M0-7C4.5-5 6 0 3.5 6C1 4.5 0 3.5 0 3.5C0 3.5-1 4.5-3.5 6C-6 0-4.5-5 0-7Z" fill="#f7b3c8"/></g>
+        <g transform="translate(1325 -18)"><path class="petal petal-11" d="M0-7.5C4.8-5.5 6.5 0 3.8 6.5C1 4.8 0 3.8 0 3.8C0 3.8-1 4.8-3.8 6.5C-6.5 0-4.8-5.5 0-7.5Z" fill="#ef91ae"/></g>
+        <g transform="translate(1410 -34)"><path class="petal petal-12" d="M0-6.5C4-5 5.5 0 3 5.5C1 4 0 3 0 3C0 3-1 4-3 5.5C-5.5 0-4-5 0-6.5Z" fill="#f6adc3"/></g>
+        <g transform="translate(275 -42)"><path class="petal petal-13" d="M0-7.5C4.8-5.5 6.5 0 3.8 6.5C1 4.8 0 3.8 0 3.8C0 3.8-1 4.8-3.8 6.5C-6.5 0-4.8-5.5 0-7.5Z" fill="#f8bfd1"/></g>
+        <g transform="translate(1030 -40)"><path class="petal petal-14" d="M0-8C5-6 7 0 4 7C1 5 0 4 0 4C0 4-1 5-4 7C-7 0-5-6 0-8Z" fill="#ec8aa8"/></g>
+      </g>
+
+      <!-- 夏季飘浮蒲公英（伞状绒毛，白天轻飘，入夜交棒给萤火虫） -->
+      <g class="season-summer-motes" aria-hidden="true">
+        <g transform="translate(110 760) scale(1.05)"><g class="smote smote-1"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(240 830) scale(0.85)"><g class="smote smote-2"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(380 720) scale(1.15)"><g class="smote smote-3"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(520 810) scale(0.9)"><g class="smote smote-4"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(670 750) scale(1.0)"><g class="smote smote-5"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(810 840) scale(0.85)"><g class="smote smote-6"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(950 730) scale(1.1)"><g class="smote smote-7"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(1090 800) scale(0.95)"><g class="smote smote-8"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(1230 740) scale(1.05)"><g class="smote smote-9"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(1360 820) scale(0.9)"><g class="smote smote-10"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(310 620) scale(0.8)"><g class="smote smote-11"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+        <g transform="translate(1020 640) scale(0.85)"><g class="smote smote-12"><path d="M0 2v11" stroke="#8fb379" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="0" cy="13.5" rx="1.6" ry="2.6" fill="#7c9f66"/><path d="M0 2L-8 -5M0 2L-4.5 -7.5M0 2L0 -8.5M0 2L4.5 -7.5M0 2L8 -5M0 2L-9 -1.5M0 2L9 -1.5" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round"/><circle cx="-8" cy="-5" r="1.1" fill="#ffffff"/><circle cx="-4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="0" cy="-8.5" r="1.2" fill="#ffffff"/><circle cx="4.5" cy="-7.5" r="1.1" fill="#ffffff"/><circle cx="8" cy="-5" r="1.1" fill="#ffffff"/></g></g>
+      </g>
+
+      <!-- 秋季飘落枫叶与银杏叶 -->
+      <g class="season-leaves" aria-hidden="true">
+        <g transform="translate(110 -24)"><path class="aleaf aleaf-1" d="M0-10C6-5 8 2 0 10C-8 2-6-5 0-10Z" fill="#df8f40"/></g>
+        <g transform="translate(260 -36)"><path class="aleaf aleaf-2" d="M0-9C7-4 9 3 0 9C-9 3-7-4 0-9Z" fill="#cf6c3e"/></g>
+        <g transform="translate(415 -18)"><path class="aleaf aleaf-3" d="M0-10C6-6 9-1 5 7L0 10L-5 7C-9-1-6-6 0-10Z" fill="#e6b64c"/></g>
+        <g transform="translate(565 -30)"><path class="aleaf aleaf-4" d="M0-9C6-4 7 2 0 9C-7 2-6-4 0-9Z" fill="#d87c45"/></g>
+        <g transform="translate(715 -22)"><path class="aleaf aleaf-5" d="M0-10C6-6 9-1 5 7L0 10L-5 7C-9-1-6-6 0-10Z" fill="#e29a44"/></g>
+        <g transform="translate(860 -38)"><path class="aleaf aleaf-6" d="M0-8.5C5.5-4 7 2 0 8.5C-7 2-5.5-4 0-8.5Z" fill="#cb643a"/></g>
+        <g transform="translate(1010 -20)"><path class="aleaf aleaf-7" d="M0-10C6-5 8 2 0 10C-8 2-6-5 0-10Z" fill="#e8be56"/></g>
+        <g transform="translate(1155 -32)"><path class="aleaf aleaf-8" d="M0-9C6-5 8 2 0 9C-8 2-6-5 0-9Z" fill="#d98143"/></g>
+        <g transform="translate(1295 -16)"><path class="aleaf aleaf-9" d="M0-10C6-6 9-1 5 7L0 10L-5 7C-9-1-6-6 0-10Z" fill="#cf6c3e"/></g>
+        <g transform="translate(1395 -28)"><path class="aleaf aleaf-10" d="M0-8.5C5.5-4 7 2 0 8.5C-7 2-5.5-4 0-8.5Z" fill="#e4a94a"/></g>
+        <g transform="translate(340 -44)"><path class="aleaf aleaf-11" d="M0-9C6-4 7 2 0 9C-7 2-6-4 0-9Z" fill="#df8f40"/></g>
+        <g transform="translate(940 -42)"><path class="aleaf aleaf-12" d="M0-9.5C6-5 8 2 0 9.5C-8 2-6-5 0-9.5Z" fill="#d47240"/></g>
+      </g>
+
+      <!-- 冬季六角雪花粒子（无白色圆球，全为精致六角雪花） -->
+      <g class="season-snow" aria-hidden="true">
+        <g transform="translate(95 -18) scale(1.05)"><path class="snow-crystal flake-1" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(195 -30) scale(0.85)"><path class="snow-crystal flake-2" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
+        <g transform="translate(310 -22) scale(1.15)"><path class="snow-crystal flake-3" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(425 -36) scale(0.9)"><path class="snow-crystal flake-4" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
+        <g transform="translate(540 -16) scale(1.0)"><path class="snow-crystal flake-5" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(655 -28) scale(0.8)"><path class="snow-crystal flake-6" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
+        <g transform="translate(770 -24) scale(1.1)"><path class="snow-crystal flake-7" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(885 -34) scale(0.85)"><path class="snow-crystal flake-8" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
+        <g transform="translate(1000 -18) scale(1.05)"><path class="snow-crystal flake-9" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(1115 -28) scale(0.9)"><path class="snow-crystal flake-10" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
+        <g transform="translate(1230 -20) scale(1.15)"><path class="snow-crystal flake-11" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(1345 -32) scale(0.85)"><path class="snow-crystal flake-12" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
+        <g transform="translate(255 -44) scale(0.95)"><path class="snow-crystal flake-13" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(605 -40) scale(0.8)"><path class="snow-crystal flake-14" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
+        <g transform="translate(945 -42) scale(1.0)"><path class="snow-crystal flake-15" d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5M-2.2-6.5L0-4.8L2.2-6.5M-2.2 6.5L0 4.8L2.2 6.5M-6.7-1.4L-4.3-2.5L-4.8-5.1M6.7 1.4L4.3 2.5L4.8 5.1M-6.7 1.4L-4.3 2.5L-4.8 5.1M6.7-1.4L4.3-2.5L4.8-5.1"/></g>
+        <g transform="translate(1290 -38) scale(0.85)"><path class="snow-crystal flake-16" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3"/></g>
       </g>
     </g>
 
-    <g fill="#dfe8cc" stroke="#cbd8b4" stroke-width="2" opacity=".85">
-      <ellipse cx="470" cy="886" rx="17" ry="8"/>
-      <ellipse cx="505" cy="893" rx="11" ry="6"/>
-      <ellipse cx="437" cy="894" rx="9" ry="5"/>
-    </g>
-
-    <g transform="translate(818 838)"><g class="flower">
-      <path d="M0 34V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
-      <g fill="#f8ecc8">
-        <circle cx="-7" cy="-6" r="6"/><circle cx="7" cy="-6" r="6"/><circle cx="0" cy="-14" r="6"/>
-        <circle cx="-8" cy="2" r="6"/><circle cx="8" cy="2" r="6"/>
-      </g>
-      <circle cx="0" cy="-5" r="4" fill="#e8cf8d"/>
-      <ellipse cx="-9" cy="18" rx="10" ry="4.5" fill="#b7d29e" transform="rotate(-26 -9 18)"/>
-    </g></g>
-
-    <g transform="translate(1122 848) scale(.85)"><g class="flower">
-      <path d="M0 32V0" stroke="#9dbb84" stroke-width="3" stroke-linecap="round"/>
-      <g fill="#f2dfe6">
-        <circle cx="-6" cy="-5" r="5.5"/><circle cx="6" cy="-5" r="5.5"/><circle cx="0" cy="-12" r="5.5"/><circle cx="0" cy="3" r="5.5"/>
-      </g>
-      <circle cx="0" cy="-4" r="3.2" fill="#e5b9a1"/>
-    </g></g>
-
-    <g fill="#e9dcc4" opacity=".7">
-      <ellipse cx="560" cy="812" rx="9" ry="4" transform="rotate(-18 560 812)"/>
-      <ellipse cx="930" cy="836" rx="8" ry="3.6" transform="rotate(24 930 836)"/>
-      <ellipse cx="1250" cy="882" rx="7" ry="3.2" transform="rotate(-32 1250 882)"/>
-    </g>
-    <g class="fireflies" aria-hidden="true">
-      <circle class="firefly firefly-a" cx="390" cy="560" r="3" fill="#f3e1a0"/>
-      <circle class="firefly firefly-b" cx="860" cy="602" r="2.5" fill="#f7e8b8"/>
-      <circle class="firefly firefly-c" cx="1110" cy="548" r="3" fill="#f3e1a0"/>
-    </g>
-    <g class="leaf-float leaf-a" fill="#c7dcae" opacity=".7"><ellipse cx="470" cy="330" rx="13" ry="5" transform="rotate(-24 470 330)"/></g>
-    <g class="leaf-float leaf-b" fill="#d9e6bd" opacity=".65"><ellipse cx="930" cy="490" rx="11" ry="4.5" transform="rotate(18 930 490)"/></g>
-    <g class="leaf-float leaf-c" fill="#cddfb0" opacity=".55"><ellipse cx="720" cy="196" rx="9" ry="4" transform="rotate(36 720 196)"/></g>
+    <!-- 极淡绘本纸张纹理 -->
+    <rect class="paper-grain" width="1440" height="900" filter="url(#paperNoise)"/>
   </svg>
+
+  <div id="frog-bubble" class="frog-bubble" aria-live="polite"></div>
 
   <main class="home">
     <header class="topbar">
@@ -204,6 +504,40 @@
           </span>
           <span class="motion-text">动效</span>
         </button>
+        <div class="preview-anchor">
+          <button id="preview-button" class="preview-icon-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="preview-popover" aria-label="氛围预览" title="氛围预览（不改动你的设置）">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg>
+          </button>
+          <div id="preview-popover" class="preview-popover" role="region" aria-label="时段与季节预览" hidden>
+            <div class="preview-head">
+              <span>氛围预览</span>
+              <button id="preview-reset" class="preview-reset" type="button">回到实时</button>
+            </div>
+            <div class="preview-row">
+              <span class="preview-label">时段</span>
+              <div class="preview-chips">
+                <button type="button" data-preview-daypart="auto" aria-pressed="true">自动</button>
+                <button type="button" data-preview-daypart="dawn" aria-pressed="false">清晨</button>
+                <button type="button" data-preview-daypart="day" aria-pressed="false">白天</button>
+                <button type="button" data-preview-daypart="dusk" aria-pressed="false">黄昏</button>
+                <button type="button" data-preview-daypart="night" aria-pressed="false">夜晚</button>
+              </div>
+            </div>
+            <div class="preview-row">
+              <span class="preview-label">季节</span>
+              <div class="preview-chips">
+                <button type="button" data-preview-season="auto" aria-pressed="true">自动</button>
+                <button type="button" data-preview-season="spring" aria-pressed="false">春</button>
+                <button type="button" data-preview-season="summer" aria-pressed="false">夏</button>
+                <button type="button" data-preview-season="autumn" aria-pressed="false">秋</button>
+                <button type="button" data-preview-season="winter" aria-pressed="false">冬</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button id="zen-button" class="zen-icon-btn" type="button" aria-pressed="false" aria-label="进入极简模式" title="极简模式（时钟 + 搜索，再点进入纯享）">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 8s2.3-3.9 6.4-3.9S14.4 8 14.4 8s-2.3 3.9-6.4 3.9S1.6 8 1.6 8Z"/><circle class="zen-pupil" cx="8" cy="8" r="1.75"/></svg>
+        </button>
       </div>
     </header>
 
@@ -221,8 +555,8 @@
 
     <div class="pulse" aria-label="今日动态">
       <div class="pulse-progress" title="时间进度">
-        <span class="pulse-item">今日 <b id="day-progress-text">0%</b><i class="track"><i id="day-progress-bar" class="fill"></i></i></span>
-        <span class="pulse-item">本年 <b id="year-progress-text">0%</b><i class="track"><i id="year-progress-bar" class="fill"></i></i></span>
+        <span class="pulse-item">今日 <b id="day-progress-text">0%</b><i class="track"><i id="day-progress-bar" class="fill"></i></i><span id="day-progress-tip" class="pulse-tip" role="tooltip"></span></span>
+        <span class="pulse-item">本年 <b id="year-progress-text">0%</b><i class="track"><i id="year-progress-bar" class="fill"></i></i><span id="year-progress-tip" class="pulse-tip" role="tooltip"></span></span>
       </div>
       <button id="quote-button" class="quote" type="button" title="点击换一句"><span id="quote-text">慢慢来，比较快。</span></button>
     </div>
@@ -289,7 +623,7 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6.5 5V3.6h3V5M4.6 5l.6 8h5.6l.6-8M7 7.4v3.2M9 7.4v3.2"/></svg>
       <span>清除数据</span>
     </button>
-    <button id="album-clear-button" class="dock-pill dock-pill--tiny" type="button" title="只清相册导入的照片，不动浏览记录和设置">
+    <button id="album-clear-button" class="dock-pill dock-pill--tiny" type="button" title="清空相册与动态壁纸导入的媒体，不动浏览记录和设置">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 4.4h10.8M6.6 4.4V3.2h2.8v1.2M3.8 4.4l.7 8.4h7l.7-8.4M6.4 6.8v4M9.6 6.8v4"/></svg>
       <span>清空相册</span>
     </button>
@@ -303,44 +637,99 @@
 
   <aside id="media-mini" class="media-mini" aria-label="本地相册">
     <div id="media-view" class="mini-view"></div>
-    <input id="media-range" type="range" min="0" max="0" value="0" aria-label="进度">
     <span id="media-counter">0 / 0</span>
+    <div id="media-bar" class="media-bar" role="group" aria-label="相册进度">
+      <button id="media-prev" class="media-step" type="button" aria-label="上一张">‹</button>
+      <div id="media-track" class="media-track" role="slider" tabindex="0" aria-label="切换进度" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
+        <div class="media-rail"><div id="media-fill" class="media-fill"></div></div>
+        <div id="media-thumb" class="media-thumb"></div>
+        <div id="media-tip" class="media-tip" aria-hidden="true"></div>
+      </div>
+      <button id="media-next" class="media-step" type="button" aria-label="下一张">›</button>
+      <span id="media-bar-counter" class="media-bar-counter">0 / 0</span>
+    </div>
   </aside>
 
   <dialog id="settings-dialog" class="panel settings-panel">
-    <div class="panel-heading"><h2>打理你的小花园</h2><button class="close-button" aria-label="关闭">×</button></div>
-    <label class="setting-label">搜索引擎
-      <select id="engine">
-        <option value="bing">必应</option>
-        <option value="baidu">百度</option>
-        <option value="google">Google</option>
-      </select>
-    </label>
-    <div class="setting-label">主题 <span>点一下立刻换，不用保存</span></div>
-    <div class="seg" role="group" aria-label="主题模式">
-      <button type="button" class="seg-item" data-mode="manual" aria-pressed="true">手动选</button>
-      <button type="button" class="seg-item" data-mode="auto" aria-pressed="false">跟随时间</button>
+    <div class="panel-heading">
+      <h2>打理你的小花园</h2>
+      <button class="close-button" type="button" aria-label="关闭">×</button>
     </div>
-    <div id="theme-picker" class="theme-picker"></div>
-    <p id="theme-hint" class="hint" role="status"></p>
 
-    <div class="setting-label">相册 <span>100% 是原始大小；不要了就点左下角「清空相册」</span></div>
-    <div id="album-settings" class="album-settings"></div>
+    <nav class="settings-tabs" role="tablist" aria-label="设置分组">
+      <button type="button" class="settings-tab" role="tab" data-tab="general" aria-selected="true">常规与主题</button>
+      <button type="button" class="settings-tab" role="tab" data-tab="album" aria-selected="false">相册</button>
+      <button type="button" class="settings-tab" role="tab" data-tab="links" aria-selected="false">快捷入口</button>
+      <button type="button" class="settings-tab" role="tab" data-tab="clear" aria-selected="false">数据清理</button>
+    </nav>
 
-    <details class="settings-fold">
-      <summary>快捷入口 <span>按分组编辑；名称和网址用竖线分隔</span></summary>
-      <div id="editor"></div>
-    </details>
+    <div class="settings-body">
+      <section class="settings-pane" role="tabpanel" data-pane="general">
+        <div class="settings-card">
+          <label class="setting-row">
+            <span class="setting-row-title">搜索引擎<small>地址栏与居中搜索框默认使用</small></span>
+            <select id="engine">
+              <option value="bing">必应</option>
+              <option value="baidu">百度</option>
+              <option value="google">Google</option>
+            </select>
+          </label>
+        </div>
 
-    <details class="settings-fold">
-      <summary>清除数据 <span>左下角胶囊按这里的设置一键直清</span></summary>
-      <div id="clear-range" class="seg clear-range" role="group" aria-label="时间范围"></div>
-      <div id="clear-options" class="clear-options"></div>
-      <p class="hint">「网站设置」「托管应用数据」扩展无权清理；右键左下角胶囊可打开浏览器自带清除页。清除后不可撤销。相册照片按整库清，不受上面的时间范围限制；只想清相册就点左下角「清空相册」。点「清除数据」会顺手关掉其它标签页，只留当前这一页。</p>
-    </details>
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span>主题外观</span>
+            <small>点选即刻生效，无需保存</small>
+          </div>
+          <div class="seg" role="group" aria-label="主题模式">
+            <button type="button" class="seg-item" data-mode="manual" aria-pressed="true">手动选</button>
+            <button type="button" class="seg-item" data-mode="auto" aria-pressed="false">跟随时间</button>
+          </div>
+          <div id="theme-picker" class="theme-picker"></div>
+          <p id="theme-hint" class="hint settings-inline-hint" role="status"></p>
+        </div>
+      </section>
 
-    <div class="settings-actions"><button id="reset-button" class="secondary-button">恢复默认</button><button id="save-button" class="primary-button">保存设置</button></div>
-    <p id="save-status" class="hint" role="status"></p>
+      <section class="settings-pane" role="tabpanel" data-pane="album" hidden>
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span>相册与摸鱼浮层</span>
+            <small>即时生效 · 100% 为原始大小；清空请点左下角「清空相册」</small>
+          </div>
+          <div id="album-settings" class="album-settings"></div>
+        </div>
+      </section>
+
+      <section class="settings-pane" role="tabpanel" data-pane="links" hidden>
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span>快捷入口分组</span>
+            <small>每行一条，名称与网址用竖线 | 分隔，改完点右下角保存</small>
+          </div>
+          <div id="editor"></div>
+        </div>
+      </section>
+
+      <section class="settings-pane" role="tabpanel" data-pane="clear" hidden>
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span>一键清除配置</span>
+            <small>左下角「清除数据」按钮按这里的勾选直接执行</small>
+          </div>
+          <div id="clear-range" class="seg clear-range" role="group" aria-label="时间范围"></div>
+          <div id="clear-options" class="clear-options"></div>
+          <p class="hint settings-inline-hint">「网站设置」「托管应用数据」扩展无权清理；右键左下角胶囊可打开浏览器自带清除页。清除后不可撤销；勾选相册将整库清空（含动态壁纸）并顺手关闭同窗口其它标签页。</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="settings-footer">
+      <p id="save-status" class="hint settings-status" role="status"></p>
+      <div class="settings-actions">
+        <button id="reset-button" type="button" class="secondary-button">恢复默认</button>
+        <button id="save-button" type="button" class="primary-button">保存设置</button>
+      </div>
+    </div>
   </dialog>
   <script type="module" src="app.js"></script>
 </body>

@@ -2,7 +2,9 @@
    页面切到后台就停表，回到前台再对齐重开 —— 这是本页唯一的常驻定时器。 */
 
 import { $, setText } from "./dom.js";
-import { SUN_ARC, THEME_AUTO } from "./config.js";
+import { SUN_ARC } from "./config.js";
+import { motionOn } from "./motion.js";
+import { DAYPART_BOUNDS, daypartOf, formatRemaining } from "./atmosphere.js";
 
 const pad = (value) => String(value).padStart(2, "0");
 
@@ -22,40 +24,59 @@ function labelAt(table, hour) {
 let timer = 0;
 let lastMinute = -1;
 let lastDay = -1;
+let previewHour = null;
 
-/* 太阳/月亮：同一条航段走两趟 —— 白天是太阳，夜里换成月亮。
+/* 太阳/月亮：与 4 时段完全同步 —— 清晨/白天/黄昏显示太阳，夜晚换成月亮。
    落点先按**屏幕**算，再用 getScreenCTM() 反算回 SVG 坐标：
-   背景是 slice 裁切铺满的，直接写 viewBox 坐标会"换个窗口大小就找不到"。
-   换班时间沿用主题的 dayStart/nightStart，所以太阳落下和页面变暗永远同一刻。 */
+   背景是 slice 裁切铺满的，直接写 viewBox 坐标会"换个窗口大小就找不到"。 */
+function placeCelestial(el, t, edge, inverseCtm) {
+  if (!el) return;
+  const { fromRight, toRight, lowY, highY, baseX, baseY } = SUN_ARC;
+  const arc = Math.sin(Math.PI * t);  // 正弦弧：中间最高，两头贴地平线
+  const screenX = edge - (fromRight + (toRight - fromRight) * t);
+  const screenY = lowY - (lowY - highY) * arc;
+  const point = new DOMPoint(screenX, screenY).matrixTransform(inverseCtm);
+  el.style.transform = `translate(${(point.x - baseX).toFixed(1)}px, ${(point.y - baseY).toFixed(1)}px)`;
+}
+
 function paintSun(now) {
   const sun = $("#sun");
+  const moon = $("#moon");
   const svg = sun?.ownerSVGElement;
   const ctm = svg?.getScreenCTM();
   if (!ctm) return;
 
-  const { dayStart, nightStart } = THEME_AUTO;
-  const hour = now.getHours() + now.getMinutes() / 60;
-  const isDay = hour >= dayStart && hour < nightStart;
+  const hour = previewHour !== null ? previewHour : (now.getHours() + now.getMinutes() / 60);
+  const isDay = daypartOf(hour) !== "night";
 
   /* t：这一段航程走了多少（0 = 刚升起，1 = 正要落下） */
+  const { dawn: dayStart, night: nightStart } = DAYPART_BOUNDS;
   const from = isDay ? dayStart : nightStart;
   const span = isDay ? nightStart - dayStart : 24 - nightStart + dayStart;
   const t = (((hour - from) + 24) % 24) / span;
 
-  const { fromRight, toRight, lowY, highY, baseX, baseY } = SUN_ARC;
-  const arc = Math.sin(Math.PI * t);  // 正弦弧：中间最高，两头贴地平线
   /* 横向挂在内容区右边缘上，不挂在窗口比例上：顶栏的空白带是按内容宽度排的 */
   const edge = $(".home")?.getBoundingClientRect().right ?? innerWidth * 0.9;
-  const screenX = edge - (fromRight + (toRight - fromRight) * t);
-  const screenY = lowY - (lowY - highY) * arc;
-  const point = new DOMPoint(screenX, screenY).matrixTransform(ctm.inverse());
+  const inv = ctm.inverse();
 
-  sun.dataset.body = isDay ? "sun" : "moon";
-  sun.style.transform = `translate(${(point.x - baseX).toFixed(1)}px, ${(point.y - baseY).toFixed(1)}px)`;
+  /* 日月独立双轨（西落东升）：白天月亮候在东侧云下，入夜太阳在西侧原地沉落 */
+  sun.dataset.active = String(isDay);
+  if (moon) moon.dataset.active = String(!isDay);
+  placeCelestial(sun, isDay ? t : 0.95, edge, inv);
+  placeCelestial(moon, isDay ? 0.06 : t, edge, inv);
 }
 
 function renderSeconds(now) {
-  setText($("#clock-seconds"), pad(now.getSeconds()));
+  const el = $("#clock-seconds");
+  const next = pad(now.getSeconds());
+  if (!el || el.textContent === next) return;
+  el.textContent = next;
+  if (motionOn() && typeof el.animate === "function") {
+    el.animate(
+      [{ opacity: 0.45, transform: "translateY(2px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 140, easing: "ease-out" }
+    );
+  }
 }
 
 function renderMinute(now) {
@@ -80,6 +101,10 @@ function renderMinute(now) {
   const yearBar = $("#year-progress-bar");
   if (dayBar) dayBar.style.width = `${(dayRatio * 100).toFixed(1)}%`;
   if (yearBar) yearBar.style.width = `${(yearRatio * 100).toFixed(1)}%`;
+
+  const remaining = formatRemaining(now);
+  setText($("#day-progress-tip"), remaining.day);
+  setText($("#year-progress-tip"), remaining.year);
 
   paintSun(now);
 }
@@ -121,6 +146,12 @@ export function initClock() {
     } else if (!timer) {
       tick();
     }
+  });
+
+  /* 预览时段切换时联动天体位置与日月形态 */
+  document.addEventListener("atmosphere:change", (event) => {
+    previewHour = event.detail?.previewHour ?? null;
+    paintSun(new Date());
   });
 
   /* 窗口尺寸一变，屏幕坐标→SVG 坐标的换算就变了，天体得重新落位 */

@@ -103,7 +103,7 @@
       .stage {
         position: fixed; inset: 0; display: none;
         align-items: center; justify-content: center;
-        background: rgba(24, 32, 26, .42);
+        background: transparent;
         pointer-events: auto;
       }
       .stage.on { display: flex; }

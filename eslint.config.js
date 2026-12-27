@@ -23,6 +23,7 @@ const BROWSER_GLOBALS = {
   Blob: "readonly",
   Image: "readonly",
   Event: "readonly",
+  CustomEvent: "readonly",
   Node: "readonly",
   Element: "readonly",
   HTMLElement: "readonly",

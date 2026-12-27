@@ -4,6 +4,7 @@
      quotes.js         每日一句
      motion.js         动效总开关（其他模块用它查询状态）
      theme.js          主题：手动切换 / 按时间自动切换
+     atmosphere.js     时段/季节氛围、三层视差、花园彩蛋与临时预览
      clear.js          左下角一键清除浏览数据（按设置面板配置执行）
      album.js          右上角相册
      album-settings.js 相册设置面板
@@ -15,10 +16,12 @@
 import { $, $$ } from "./js/dom.js";
 import { initClock } from "./js/clock.js";
 import { initMotion } from "./js/motion.js";
+import { initZen } from "./js/zen.js";
 import { initQuotes } from "./js/quotes.js";
 import { initAlbum } from "./js/album.js";
 import { initAlbumSettings } from "./js/album-settings.js";
 import { initTheme } from "./js/theme.js";
+import { initAtmosphere } from "./js/atmosphere.js";
 import { initClear } from "./js/clear.js";
 import {
   loadSettings, renderEditor, resetSettings, resolveTarget, saveSettings
@@ -55,6 +58,16 @@ function initDialogs() {
   });
 
   $("#shortcuts-button")?.addEventListener("click", () => openDialog("#shortcuts-dialog"));
+
+  const tabs = $$(".settings-tab");
+  const panes = $$(".settings-pane");
+  const selectTab = (id) => {
+    tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.tab === id)));
+    panes.forEach((pane) => { pane.hidden = pane.dataset.pane !== id; });
+  };
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => selectTab(tab.dataset.tab));
+  });
 
   $("#settings-button")?.addEventListener("click", () => {
     renderEditor();
@@ -114,9 +127,11 @@ const step = (name, run) => Promise.resolve()
 
 async function boot() {
   await step("主题", initTheme);
-  await step("时钟", initClock);
-  await step("每日一句", initQuotes);
   await step("动效开关", initMotion);
+  await step("极简模式", initZen);
+  await step("时钟", initClock);
+  await step("氛围动效", initAtmosphere);
+  await step("每日一句", initQuotes);
   await step("相册", initAlbum);
   await step("相册设置", initAlbumSettings);
   await step("快捷入口配置", loadSettings);

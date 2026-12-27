@@ -252,19 +252,15 @@ html[data-theme="dusk"] {
   --garden-opacity: .45;
 }
 
-/* 夜色里那张插画的天空是和页面底色等大的近白矩形，直接压透明度会变成一层奶白雾，
-   把整页字都糊淡。所以把天空渐变的三个 stop 改成页面底色 —— 天空消失，
-   只剩山丘、青蛙、花和萤火虫浮在暗底上。stop-color 是表现属性，CSS 能盖过它。 */
-html[data-theme="dusk"] #sky stop { stop-color: #1b221f; }
-/* 白云在暗底上会变成几坨脏灰，压到几乎看不见，只留一点夜色层次 */
-html[data-theme="dusk"] .cloud { fill: #8fa79a; opacity: .1; }
+/* 深色主题下的夜云压暗（天空渐变与星辰由第 15 节统一接管） */
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .cloud { fill: #8fa79a; opacity: .1; }
 
 /* ============================================================
    2. 基础
    ============================================================ */
 
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--bg); transition: background .3s ease, color .3s ease; }
+body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--bg); transition: background .85s cubic-bezier(.22, 1, .36, 1), color .65s ease; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 
@@ -279,32 +275,21 @@ button { cursor: pointer; }
    不加 transform 过渡 —— 一分钟才挪一两个像素，加了反而每次开标签页会从初始位置滑一下。
    两层光晕用 opacity 切换，fill 都写在 HTML 的行内属性里：
    外部样式表里写 url(#渐变) 有解析风险，换成切透明度就绕开了。 */
-.sun-core, .sun-glow, .moon-glow, .moon-core { transition: opacity .5s ease; }
-/* 月亮用"奶白平涂 + 一圈细描边"，和青蛙领结、花的画法一致；
-   纯色浅圆在浅天空上要么看不见、要么像贴上去的片子，描边才是它成为"画"的原因 */
+/* 月亮用"奶白平涂 + 一圈细描边"，和青蛙领结、花的画法一致 */
 .sun-core { fill: #f7e7a8; opacity: .72; }
 .moon-core { fill: #f8f2da; stroke: #b3c8a8; stroke-width: 1.8; stroke-linejoin: round; }
-.moon-glow, .moon-core, .moon-star { opacity: 0; }
-/* 默认描边色 sage —— 奶黄在浅天空上等于没画；深色主题会把 fill 换回奶黄，见下面 dusk 段。
-   一颗孤圆是"异物"，一圆两星才是"夜空一角" */
-.moon-star { fill: #b9cbaa; }
-.sun[data-body="moon"] .sun-glow,
-.sun[data-body="moon"] .sun-core { opacity: 0; }
-.sun[data-body="moon"] .moon-glow,
-.sun[data-body="moon"] .moon-core { opacity: 1; }
-.sun[data-body="moon"] .moon-star { opacity: .65; }
-
+.moon-star { fill: #b9cbaa; opacity: .72; }
 .sun-rays { transform-box: fill-box; transform-origin: center; animation: sun-spin 90s linear infinite; }
-.face { color: #a8853f; opacity: 0; }
-.sun[data-body="sun"] .face { opacity: 1; }
-.sun[data-body="moon"] .sun-rays { opacity: 0; }
+.face { color: #a8853f; }
+
+.celestial[data-active="false"] .sun-glow,
+.celestial[data-active="false"] .moon-glow { opacity: 0; }
+.celestial[data-active="true"] .sun-glow,
+.celestial[data-active="true"] .moon-glow { opacity: 1; }
 
 @keyframes sun-spin { to { transform: rotate(360deg); } }
-html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #fff6cf; }
+html[data-theme="dusk"] #moon .moon-star { opacity: .95; fill: #fff6cf; }
 
-.cloud-a { animation: drift-a 26s ease-in-out infinite; }
-.cloud-b { animation: drift-b 34s ease-in-out infinite; }
-.cloud-c { animation: drift-a 40s ease-in-out infinite reverse; }
 .leaf-a { animation: drift-b 18s ease-in-out infinite; }
 .leaf-b { animation: drift-a 22s ease-in-out infinite reverse; }
 .leaf-c { animation: drift-b 27s ease-in-out infinite; }
@@ -312,22 +297,16 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
 .flower-b { animation-delay: -3s; }
 .butterfly { animation: hover 3s ease-in-out infinite; transform-box: fill-box; }
 .frog-eyes { transform-box: fill-box; transform-origin: center; animation: blink 8s ease-in-out infinite; }
-.firefly { transform-box: fill-box; animation: firefly 7s ease-in-out infinite; }
-.firefly-b { animation-delay: -2.4s; }
-.firefly-c { animation-delay: -4.8s; }
 
 @keyframes drift-a { 50% { transform: translateX(26px); } }
 @keyframes drift-b { 50% { transform: translateX(-22px) translateY(6px); } }
 @keyframes sway { 50% { transform: rotate(5deg); } }
 @keyframes hover { 50% { transform: translateY(-8px) rotate(8deg); } }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
-@keyframes firefly {
-  0%, 100% { opacity: .18; transform: translate(0, 0); }
-  50% { opacity: .9; transform: translate(4px, -12px); }
-}
 
 .home {
   position: relative;
+  pointer-events: none;
   z-index: 1;
   width: min(1040px, calc(100% - 64px));
   min-height: 100vh;
@@ -341,6 +320,7 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
    3. 顶栏：品牌左，时间正中，动效开关右
    ============================================================ */
 
+.home > * { pointer-events: auto; }
 .topbar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -590,78 +570,100 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
   opacity: 0;
   transition: opacity .12s ease;
 }
-.media-mini:hover #media-counter,
-.media-mini.zoomed #media-counter { opacity: 1; }
-.media-mini #media-range { display: none; }
+.media-mini:hover #media-counter { opacity: 1; }
+.media-mini.zoomed #media-counter { display: none; }
+.media-mini .media-bar { display: none; }
 
-/* 展开态：窗口尺寸由 JS 按媒体比例算好（--media-w / --media-h），
-   不再固定 86vw×88vh —— 那样 16:9 视频四周全是空白。
-   位置**只认 JS 的行内 left/top**：没拖过就摆正中，拖过就按存下的比例复原。
-   JS 会在加 .zoomed 的同一帧里调 layout() 落位，早于首次绘制，不会看到跳。 */
+/* 展开态：使用稳定的画布尺寸（--media-w / --media-h 仅随视口变化，不随单张图比例跳变），
+   确保切横图/竖图时正下方的进度胶囊一像素不晃；同时整块支持左键拖动并记住位置。 */
 .media-mini.zoomed {
-  width: var(--media-w, 96vw);
-  /* 别在这里写 top/bottom/right/left。原来有一组 `top:auto; bottom:10px; right:10px`
-     当兜底，和 JS 抢同一组属性：它平时被行内样式盖住，看似无害，
-     但改 CSS 的人会以为它生效。已注释掉，位置的事交给 JS 一处决定。 */
-  /* top: auto; bottom: 10px; right: 10px; */
-  display: grid;
-  grid-template-columns: 1fr auto;
+  z-index: 15;
+  width: var(--media-w, 82vw);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0 8px;
+  gap: 8px;
   background: transparent; backdrop-filter: none;
   border-radius: 0; box-shadow: none; padding: 0;
-  contain: layout paint;
-  /* 只有展开有过渡；收起时 .zoomed 被摘掉，宽度立即回到 136px */
-  transition: width .2s ease;
+  transition: width .18s ease;
 }
 
-/* 展开时让开右下角操作坞，滑条与计数才不会被压住 */
+/* 展开时让开右下角操作坞，进度胶囊不会被压住 */
 body:has(.media-mini.zoomed) .dock { opacity: 0; pointer-events: none; }
 .media-mini.zoomed .mini-view {
-  grid-column: 1 / -1;
-  width: 100%; height: var(--media-h, 70vh);
+  width: 100%; height: var(--media-h, 76vh);
   border-radius: 10px; box-shadow: none;
   overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
 }
 .media-mini.zoomed .mini-view img,
 .media-mini.zoomed .mini-view video {
   width: 100%; height: 100%;
   object-fit: contain; border-radius: 10px; cursor: zoom-in;
 }
-.media-mini.zoomed #media-range { display: block; grid-column: 1; }
-.media-mini.zoomed #media-counter {
-  position: static; grid-column: 2;
-  background: transparent; padding: 1px 0;
-  font-size: 10px;
-}
 
-/* 进度条：4px 圆角轨道 + 已读段填色 + 带白边的小圆点。
-   元素本身 22px 高、轨道只有 4px：多出来的上下 9px 是给鼠标的命中带，
-   视觉不变，但不必精确压在那 4px 上才能拖动。 */
-#media-range {
+/* 底部固定宽度进度胶囊：38px 全高热区 + 悬停加粗轨道 + 页码浮标 + 左右微调 */
+.media-mini.zoomed .media-bar {
+  display: flex; align-items: center; gap: 6px;
+  width: min(460px, 100%); height: 38px; padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--line);
+  box-shadow: var(--shadow-card); backdrop-filter: blur(12px);
+  user-select: none;
+}
+.media-step {
+  flex: none; width: 26px; height: 26px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--ink-2); font-size: 16px; line-height: 1;
+  transition: background .14s ease, color .14s ease, transform .14s ease;
+}
+.media-step:hover { background: var(--tint); color: var(--green); }
+.media-step:active { transform: scale(.92); }
+.media-track {
   --progress: 0%;
-  display: block; width: 100%; height: 22px; margin: 0; padding: 0;
-  cursor: pointer; background: transparent;
-  -webkit-appearance: none; appearance: none;
+  position: relative; flex: 1; height: 36px;
+  display: flex; align-items: center; cursor: pointer;
+  touch-action: none; outline: 0;
 }
-#media-range::-webkit-slider-runnable-track {
-  height: 4px; border-radius: 999px;
-  background: linear-gradient(90deg, var(--bar-a) 0, var(--bar-a) var(--progress), var(--bar-b) var(--progress), var(--bar-b) 100%);
-  transition: background .12s linear;
+.media-rail {
+  position: relative; width: 100%; height: 5px;
+  border-radius: 999px; background: var(--bar-b); overflow: hidden;
+  transition: height .14s ease;
 }
-#media-range::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none;
-  width: 12px; height: 12px; margin-top: -4px; border-radius: 50%;
+.media-track:hover .media-rail,
+.media-track.scrubbing .media-rail { height: 8px; }
+.media-fill {
+  position: absolute; inset: 0 auto 0 0; width: var(--progress);
+  border-radius: 999px; background: var(--bar-a);
+}
+.media-thumb {
+  position: absolute; left: var(--progress); top: 50%;
+  width: 14px; height: 14px; border-radius: 50%;
   background: var(--surface); border: 2.5px solid var(--green-soft);
-  box-shadow: 0 1px 3px #00000033;
-  transition: transform .18s ease, border-color .18s ease;
+  box-shadow: 0 1px 4px #00000033;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform .14s ease, border-color .14s ease;
 }
-#media-range:hover::-webkit-slider-thumb { transform: scale(1.15); border-color: var(--green); }
-#media-range:active::-webkit-slider-thumb { transform: scale(1.25); }
-#media-range::-moz-range-track { height: 4px; border-radius: 999px; background: var(--bar-b); }
-#media-range::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--bar-a); }
-#media-range::-moz-range-thumb {
-  width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--green-soft);
+.media-track:hover .media-thumb { transform: translate(-50%, -50%) scale(1.15); border-color: var(--green); }
+.media-track.scrubbing .media-thumb { transform: translate(-50%, -50%) scale(1.28); border-color: var(--green); }
+.media-tip {
+  position: absolute; bottom: calc(100% + 4px); left: var(--tip-x, 50%);
+  transform: translate(-50%, 4px);
+  padding: 2px 8px; border-radius: 7px;
+  background: var(--paper); color: var(--ink-2);
+  border: 1px solid var(--line); box-shadow: var(--shadow-card);
+  font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap;
+  pointer-events: none; opacity: 0;
+  transition: opacity .12s ease, transform .12s ease;
+}
+.media-track:hover .media-tip.on,
+.media-track.scrubbing .media-tip.on { opacity: 1; transform: translate(-50%, 0); }
+.media-bar-counter {
+  flex: none; min-width: 52px; text-align: right;
+  font-size: 11px; color: var(--muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 @media (max-width: 800px) {
   .pulse { max-width: 100%; }
@@ -918,23 +920,56 @@ kbd { font-family: inherit; font-size: 11px; white-space: nowrap; background: va
 .clear-options label:last-child { border-bottom: 0; }
 .clear-options input { width: 14px; height: 14px; flex: none; accent-color: var(--green); cursor: pointer; }
 .clear-options small { margin-left: auto; font-size: 11px; color: var(--muted-2); text-align: right; }
-.settings-panel { width: min(680px, calc(100% - 32px)); }
-.setting-label { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; margin: 18px 0 8px; }
-.setting-label span { font-size: 11px; color: var(--muted); }
-
-/* 折叠分组：默认收起，标题沿用 setting-label 的排版 */
-.settings-fold { margin-top: 18px; }
-.settings-fold > summary {
-  display: flex; align-items: center; gap: 16px;
-  font-size: 13px; color: var(--ink); cursor: pointer; list-style: none;
+.settings-panel {
+  width: min(660px, calc(100% - 32px));
+  padding: 22px 24px 18px;
+  overflow: hidden;
 }
-.settings-fold > summary::-webkit-details-marker { display: none; }
-.settings-fold > summary span { margin-left: auto; font-size: 11px; color: var(--muted); }
-.settings-fold > summary::after {
-  content: "展开"; flex: none; font-size: 11px; color: var(--green);
-  padding: 2px 8px; border-radius: 999px; background: var(--tint);
+.settings-panel[open] { display: flex; flex-direction: column; }
+.settings-panel .panel-heading { margin-bottom: 14px; flex: none; }
+.settings-tabs {
+  display: flex; gap: 4px; flex: none;
+  padding: 4px; margin-bottom: 16px;
+  background: var(--tint); border: 1px solid var(--line-soft); border-radius: 12px;
 }
-.settings-fold[open] > summary::after { content: "收起"; }
+.settings-tab {
+  flex: 1; border: 0; background: transparent; color: var(--muted);
+  font-size: 12.5px; padding: 7px 10px; border-radius: 9px; cursor: pointer;
+  white-space: nowrap; transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.settings-tab:hover { color: var(--ink-2); }
+.settings-tab[aria-selected="true"] {
+  background: var(--paper); color: var(--ink-2); font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+.settings-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding-right: 4px; margin-right: -4px;
+}
+.settings-pane { display: flex; flex-direction: column; gap: 14px; }
+.settings-pane[hidden] { display: none; }
+.settings-card {
+  padding: 14px 16px; border: 1px solid var(--line-soft); border-radius: 14px;
+  background: var(--paper);
+}
+.settings-card-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin-bottom: 12px; font-size: 13px; font-weight: 500; color: var(--ink-2);
+}
+.settings-card-head small { font-size: 11px; font-weight: 400; color: var(--muted); text-align: right; }
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  font-size: 13px; color: var(--ink-2);
+}
+.setting-row-title { display: flex; flex-direction: column; gap: 2px; font-weight: 500; }
+.setting-row-title small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.settings-inline-hint { margin: 12px 0 0; }
+.settings-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex: none; margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.settings-status { margin: 0; min-height: 18px; }
 
 /* 相册设置：三行等宽，滑块吃满剩余空间 */
 .album-settings { display: grid; gap: 0; }
@@ -963,7 +998,7 @@ select { border: 1px solid var(--line); border-radius: 8px; background: var(--su
 #editor label { font-size: 12px; color: var(--muted); }
 #editor textarea { display: block; width: 100%; min-height: 86px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px; font-size: 12px; line-height: 1.8; margin-top: 6px; outline: 0; }
 #editor textarea:focus { border-color: var(--green); }
-.settings-actions { display: flex; justify-content: space-between; margin-top: 24px; }
+.settings-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .primary-button, .secondary-button { border-radius: 9px; padding: 9px 18px; font-size: 13px; }
 .primary-button { border: 1px solid var(--green); background: var(--accent); color: var(--on-accent); }
 .secondary-button { border: 1px solid var(--line); background: transparent; color: var(--muted); }
@@ -1059,3 +1094,139 @@ body.no-motion .group { opacity: 1; transform: none; }
   .clear-options small { display: none; }
   .shortcut-list > div { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
+
+/* ============================================================
+   15. 极简观赏模式（三态原地切换：完整 → 极简 → 纯享）
+   ============================================================ */
+
+.zen-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: background .18s ease, color .18s ease, opacity .18s ease;
+}
+.zen-icon-btn svg {
+  width: 14px; height: 14px; display: block;
+  fill: none; stroke: currentColor; stroke-width: 1.45;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.zen-icon-btn:hover { background: var(--tint); color: var(--green); }
+
+/* 三态原地锁死按钮坐标：保持 .topbar 三列网格与 .header-actions 占位不变，
+   只把左侧「动效」和「小太阳」设为 visibility: hidden，按钮一像素都不挪动 */
+:root[data-zen] .brand,
+:root[data-zen] #motion-toggle,
+:root[data-zen] .preview-anchor {
+  visibility: hidden;
+  pointer-events: none;
+}
+:root[data-zen] .header-actions {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+}
+:root[data-zen] .zen-icon-btn {
+  opacity: .38;
+  background: rgba(255, 255, 255, .14);
+  backdrop-filter: blur(6px);
+}
+:root[data-zen="zen"] .zen-icon-btn .zen-pupil { fill: currentColor; }
+:root[data-zen="pure"] .zen-icon-btn { opacity: .24; }
+:root[data-zen] .zen-icon-btn:hover { opacity: .96; background: var(--glass); }
+
+/* 隐藏主内容干扰元素（保留右上角 #media-mini 摸鱼小卡片，由 Alt+A 独立控制） */
+:root[data-zen] .pulse,
+:root[data-zen] .link-groups,
+:root[data-zen] .dock,
+:root[data-zen] .dock-left,
+:root[data-zen] .welcome h1,
+:root[data-zen] .welcome p:not(#date) { display: none !important; }
+
+/* 方案 A 现代时钟 + 极淡日期：在 .topbar 中列自然下沉至视觉黄金区，不挪动右上角按钮 */
+:root[data-zen] .dayclock {
+  margin-top: 17vh;
+  transition: opacity .24s ease, transform .24s ease;
+}
+:root[data-zen] .clock-bud,
+:root[data-zen] #clock-seconds,
+:root[data-zen] #clock::after,
+:root[data-zen] .clock-phase { display: none; }
+:root[data-zen] #clock {
+  font-size: clamp(46px, 6vw, 58px);
+  font-weight: 500;
+  letter-spacing: 2px;
+  line-height: 1.08;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .14);
+}
+
+:root[data-zen] .welcome {
+  margin: 10px 0 24px;
+  transition: opacity .24s ease;
+}
+:root[data-zen] #date {
+  font-size: 13px !important;
+  letter-spacing: 2.2px;
+  opacity: .78;
+}
+
+:root[data-zen] .search {
+  width: min(500px, 88vw);
+  margin: 0 auto;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .24);
+  border: 1px solid rgba(255, 255, 255, .44);
+  backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .10);
+  transition: opacity .24s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+:root[data-zen] .search:focus-within {
+  background: rgba(255, 255, 255, .36);
+  border-color: rgba(255, 255, 255, .68);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, .16);
+}
+:root[data-zen] .search button { display: none; }
+:root[data-zen] .search input { font-size: 14.5px; }
+
+/* 最简纯享态：彻底隐藏时钟、日期与搜索框，100% 纯净赏图（按 / 可随时唤起搜索） */
+:root[data-zen="pure"] .dayclock {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+:root[data-zen="pure"] .welcome,
+:root[data-zen="pure"] .search {
+  display: none !important;
+}
+
+/* 暗色主题或开启动态壁纸时，极简模式切换为高对比通透亮字 */
+:root[data-zen][data-theme="dusk"] #clock,
+:root[data-zen] body.wp-active #clock {
+  color: rgba(255, 255, 255, .95);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, .48);
+}
+:root[data-zen][data-theme="dusk"] #date,
+:root[data-zen] body.wp-active #date {
+  color: rgba(255, 255, 255, .78) !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
+}
+:root[data-zen][data-theme="dusk"] .zen-icon-btn,
+:root[data-zen] body.wp-active .zen-icon-btn {
+  color: #ffffff;
+  background: rgba(0, 0, 0, .24);
+}
+:root[data-zen][data-theme="dusk"] .search,
+:root[data-zen] body.wp-active .search {
+  background: rgba(12, 18, 15, .28);
+  border-color: rgba(255, 255, 255, .28);
+}
+:root[data-zen][data-theme="dusk"] .search:focus-within,
+:root[data-zen] body.wp-active .search:focus-within {
+  background: rgba(12, 18, 15, .42);
+  border-color: rgba(255, 255, 255, .52);
+}
+:root[data-zen][data-theme="dusk"] .search svg,
+:root[data-zen] body.wp-active .search svg { stroke: rgba(255, 255, 255, .82); }
+:root[data-zen][data-theme="dusk"] .search input,
+:root[data-zen] body.wp-active .search input { color: #ffffff; }
+:root[data-zen][data-theme="dusk"] .search input::placeholder,
+:root[data-zen] body.wp-active .search input::placeholder { color: rgba(255, 255, 255, .72); }

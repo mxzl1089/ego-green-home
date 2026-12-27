@@ -13,10 +13,11 @@
 | `version` | `string` | 是 | 插件独立语义化版本号（如 `"1.2.0"`），弹窗标题旁显示为 `v1.2.0` |
 | `defaultEnabled` | `boolean` | 否 | 首次未写入存储时的默认开关状态；缺省或非 `false` 视为默认启用 |
 | `renderPanel(body, ctx)` | `function` | 是 | 打开插件弹窗时由宿主调用；`body` 为 `.plugin-body` 容器元素，已清空 |
+| `boot(ctx)` | `function` | 否 | 主页启动、插件菜单挂好后调用一次（可返回 Promise）；用于不打开弹窗也要生效的功能（如动态壁纸）。抛错只记日志，不影响其它插件 |
 
 ## 2. `ctx` 方法
 
-宿主每次打开弹窗时传入上下文对象 `ctx`：
+宿主每次打开弹窗时传入上下文对象 `ctx`；`boot(ctx)` 也会在启动时收到同样的 `ctx`：
 
 - `ctx.isEnabled(): boolean` — 读取当前插件是否启用（基于 `greenHomePlugins[id].enabled`，未设置时按 `defaultEnabled !== false`）。
 - `ctx.setEnabled(on: boolean): Promise<void>` — 更新 `greenHomePlugins[id].enabled` 并写回 `chrome.storage.local`，保留该插件在 `greenHomePlugins[id]` 下的其它配置字段。
@@ -32,7 +33,8 @@
     }
   }
   ```
-- **大数据 / 独立状态**：若插件需要存放体积较大或高频覆盖的数据（如任务队列、用户编辑的长文本），使用带插件前缀的独立顶层键（例如 `bili-subs` 使用 `biliSubsJob`、`biliSubsPrompt`），避免把 `greenHomePlugins` 撑大或互相覆盖。
+- **大数据 / 独立状态**：若插件需要存放体积较大或高频覆盖的数据（如任务队列、用户编辑的长文本），使用带插件前缀的独立顶层键（例如 `bili-subs` 使用 `biliSubsJob`、`biliSubsPrompt`，`wallpaper` 使用 `greenHomeWallpaper`、`greenHomeWallpaperRev`），避免把 `greenHomePlugins` 撑大或互相覆盖。
+- **大文件（图片 / 视频）**：放独立 IndexedDB（如动态壁纸的 `qingya-wallpaper`），不要塞进 `chrome.storage.local`。
 - 写入 `greenHomePlugins[id]` 时务必先读后合并，保留同键下的其它插件及同一插件的其它字段。
 
 ## 4. 版本号规则

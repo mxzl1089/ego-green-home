@@ -1,0 +1,776 @@
+/* ============================================================
+   氛围层样式（4 时段 × 4 季节、日月双轨、花园彩蛋与临时预览）
+   ------------------------------------------------------------
+   从 style.css 拆出以降低维护成本；所有动效服从 no-motion 与 page-hidden。
+   ============================================================ */
+
+/* 统一全页大气层过渡曲线，让 4 时段与 4 季节切换如一次呼吸般自然 */
+#sky stop, #sunGlow stop, #moonGlow stop { transition: stop-color .95s cubic-bezier(.22, 1, .36, 1), stop-opacity .95s ease; }
+.hill, .cloud, .leaf-float, .mist-band, .reed-leaf {
+  transition: fill .95s cubic-bezier(.22, 1, .36, 1), opacity .8s ease;
+}
+.reed-stem, .grass-tufts { transition: stroke .95s cubic-bezier(.22, 1, .36, 1), opacity .8s ease; }
+.sun-glow, .moon-glow { transition: opacity .85s ease; }
+.sun-core { transform-box: fill-box; transform-origin: center; transition: opacity .75s ease, fill .95s ease, transform .85s cubic-bezier(.22, 1, .36, 1); }
+.sun-rays { transition: stroke .95s ease, opacity .75s ease; animation-duration: 46s; }
+.moon-core { transition: opacity .75s ease, fill .95s ease, stroke .95s ease; }
+.paper-grain { opacity: .028; mix-blend-mode: multiply; pointer-events: none; }
+
+/* 预览切换时段时，太阳与月亮各自沿云带弧线从容滑行（1.5s） */
+html[data-preview-daypart="on"] .celestial {
+  transition: transform 1.5s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* 日月独立双轨「西落东升」换班：1.6s 悠长沉浮 + 1.4s 柔和淡入淡出 */
+.sun-body, .moon-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.22, 1, .36, 1), filter .35s ease;
+}
+#sun[data-active="true"] .sun-body   { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; cursor: pointer; }
+#sun[data-active="false"] .sun-body  { opacity: 0; transform: translateY(48px) scale(.78); pointer-events: none; }
+#moon[data-active="true"] .moon-body  { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; cursor: pointer; }
+#moon[data-active="false"] .moon-body { opacity: 0; transform: translateY(48px) scale(.78); pointer-events: none; }
+#sun[data-active="false"] .celestial-hit,
+#moon[data-active="false"] .celestial-hit { pointer-events: none; }
+.celestial-hit { cursor: pointer; }
+
+/* 顶栏与欢迎区空白处穿透点击，welcome 子项按内容收缩，避免右侧空带遮挡太阳/月亮 */
+.topbar, .welcome { pointer-events: none; }
+.topbar > * { pointer-events: auto; }
+.welcome { display: flex; flex-direction: column; align-items: center; }
+.welcome > * { width: fit-content; pointer-events: auto; }
+
+/* 月亮睡帽与 z · z · Z 质感（text 必须设 fill-box，避免 scale 绕 SVG 原点甩飞） */
+.moon-cap { fill: #7b99b0; stroke: #627f96; stroke-width: 1.5; stroke-linejoin: round; }
+.moon-cap-pom { stroke: #d7cfb8; stroke-width: 1; }
+html[data-theme="dusk"] .moon-cap,
+html[data-preview-daypart="on"][data-daypart="night"] .moon-cap { fill: #5f7e9c; stroke: #8aa8c4; }
+.moon-zzz { font-family: system-ui, sans-serif; font-weight: 600; fill: #8fa6b8; pointer-events: none; }
+html[data-theme="dusk"] .moon-zzz,
+html[data-preview-daypart="on"][data-daypart="night"] .moon-zzz { fill: #d8e7f2; }
+.moon-zzz text { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.moon-zzz .zzz-1 { font-size: 10px; }
+.moon-zzz .zzz-2 { font-size: 12.5px; }
+.moon-zzz .zzz-3 { font-size: 15.5px; }
+
+/* 太阳/月亮优雅轻互动（舒展绽放与静谧漂浮） */
+#sun[data-active="true"] .sun-body:hover   { filter: drop-shadow(0 0 12px rgba(255, 214, 102, .75)); }
+#moon[data-active="true"] .moon-body:hover { filter: drop-shadow(0 0 10px rgba(255, 246, 200, .75)); }
+.sun-body.sun-cheer { animation: sun-bloom .88s cubic-bezier(.22, 1, .36, 1); }
+.sun-body.sun-cheer .sun-rays { animation: sun-rays-burst .88s cubic-bezier(.22, 1, .36, 1), sun-spin 46s linear infinite; }
+.moon-body.moon-dream { animation: moon-float-sigh 1.3s cubic-bezier(.22, 1, .36, 1); }
+.moon-body.moon-dream .moon-star { animation: moon-star-pop 1.15s ease-out; filter: drop-shadow(0 0 6px #fff9c4); }
+.moon-body.moon-dream .zzz-1 { animation: zzz-rise 1.45s cubic-bezier(.22, 1, .36, 1) 0s both; }
+.moon-body.moon-dream .zzz-2 { animation: zzz-rise 1.5s cubic-bezier(.22, 1, .36, 1) .28s both; }
+.moon-body.moon-dream .zzz-3 { animation: zzz-rise 1.55s cubic-bezier(.22, 1, .36, 1) .56s both; }
+@keyframes sun-bloom {
+  0%   { transform: translateY(0) scale(1); }
+  38%  { transform: translateY(-6px) scale(1.09); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes sun-rays-burst {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes moon-float-sigh {
+  0%   { transform: translateY(0) scale(1); }
+  42%  { transform: translateY(-7px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes moon-star-pop {
+  0%   { transform: scale(1); opacity: .75; }
+  40%  { transform: scale(1.55); opacity: 1; }
+  100% { transform: scale(1); opacity: .85; }
+}
+@keyframes zzz-rise {
+  0%   { opacity: 0;   transform: translate(0, 2px) scale(.65) rotate(-8deg); }
+  18%  { opacity: .92; transform: translate(5px, -11px) scale(.92) rotate(4deg); }
+  55%  { opacity: .72; transform: translate(11px, -28px) scale(1.06) rotate(-5deg); }
+  100% { opacity: 0;   transform: translate(17px, -48px) scale(1.2) rotate(6deg); }
+}
+
+.sun-glow { transform-box: fill-box; transform-origin: center; animation: halo-breathe 5.6s ease-in-out infinite; }
+.moon-glow { transform-box: fill-box; transform-origin: center; animation: halo-breathe 6.8s ease-in-out infinite; }
+#moon[data-active="true"] .moon-star { transform-box: fill-box; transform-origin: center; animation: star-twinkle 3.8s ease-in-out infinite; }
+#moon[data-active="true"] .moon-star:last-of-type { animation-delay: -1.7s; animation-duration: 4.9s; }
+@keyframes halo-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* ---- 三层鼠标视差（由 js/atmosphere.js 写入 --px / --py，最大 ±22px） ---- */
+.layer-far  { transform: translate3d(calc(var(--px, 0px) * .35), calc(var(--py, 0px) * .35), 0); }
+.layer-mid  { transform: translate3d(calc(var(--px, 0px) * .75), calc(var(--py, 0px) * .75), 0); }
+.layer-near { transform: translate3d(calc(var(--px, 0px) * 1.25), calc(var(--py, 0px) * 1.25), 0); }
+
+/* 远景 6 朵流云错峰漂移 + 轻点应季掉落 + 蝴蝶振翅 */
+.cloud-a { animation: cloud-drift-a 24s ease-in-out infinite; }
+.cloud-b { animation: cloud-drift-b 30s ease-in-out infinite; }
+.cloud-c { animation: cloud-drift-a 36s ease-in-out infinite reverse; }
+.cloud-d { animation: cloud-drift-b 32s ease-in-out -8s infinite reverse; }
+.cloud-e { animation: cloud-drift-a 28s ease-in-out -12s infinite reverse; }
+.cloud-f { animation: cloud-drift-b 38s ease-in-out -15s infinite; }
+@keyframes cloud-drift-a { 50% { transform: translateX(64px) translateY(-5px); } }
+@keyframes cloud-drift-b { 50% { transform: translateX(-54px) translateY(8px); } }
+
+.cloud-toy { pointer-events: auto; cursor: pointer; }
+.cloud-puff { transform-box: fill-box; transform-origin: center; transition: filter .25s ease; }
+.cloud-toy:hover .cloud-puff { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .75)); }
+.cloud-toy.puff .cloud-puff { animation: cloud-jiggle .65s cubic-bezier(.34, 1.56, .64, 1); }
+.cloud-drops { pointer-events: none; }
+.cloud-drops .cdrop { opacity: 0; transform-box: fill-box; transform-origin: center; fill: #9ecce8; }
+html[data-season="spring"] .cloud-drops .cdrop { fill: #f4b2c6; }
+html[data-season="summer"] .cloud-drops .cdrop { fill: #7ec2e8; }
+html[data-season="autumn"] .cloud-drops .cdrop { fill: #e09944; }
+html[data-season="winter"] .cloud-drops .cdrop { fill: #84b2d2; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .cloud-drops .cdrop,
+html[data-preview-daypart="on"][data-daypart="night"] .cloud-drops .cdrop { fill: #dff1fb; }
+.cloud-toy.puff .cdrop-1 { animation: cloud-drop 1.05s cubic-bezier(.22, 1, .36, 1) 0s both; }
+.cloud-toy.puff .cdrop-2 { animation: cloud-drop 1.05s cubic-bezier(.22, 1, .36, 1) .1s both; }
+.cloud-toy.puff .cdrop-3 { animation: cloud-drop 1.05s cubic-bezier(.22, 1, .36, 1) .2s both; }
+.cloud-toy.puff .cdrop-4 { animation: cloud-drop 1.05s cubic-bezier(.22, 1, .36, 1) .28s both; }
+@keyframes cloud-jiggle {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.07, .93) translateY(2px); }
+  65%  { transform: scale(.97, 1.04) translateY(-2px); }
+  100% { transform: scale(1); }
+}
+@keyframes cloud-drop {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20%  { opacity: .95; transform: translate(-3px, 10px) scale(1); }
+  100% { opacity: 0; transform: translate(6px, 48px) scale(.85); }
+}
+
+/* 夜空点击许愿流星 */
+#wish-layer { pointer-events: none; }
+.wish-streak { animation: wish-streak .92s cubic-bezier(.16, 1, .3, 1) forwards; }
+@keyframes wish-streak {
+  0%   { opacity: 0; transform: translateX(-24px) scaleX(.5); }
+  16%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(220px) scaleX(1.1); }
+}
+
+.wing-l { transform-box: fill-box; transform-origin: right center; animation: wing-flap .55s ease-in-out infinite alternate; }
+.wing-r { transform-box: fill-box; transform-origin: left center; animation: wing-flap .55s ease-in-out infinite alternate; }
+@keyframes wing-flap {
+  0%   { transform: scaleX(1); }
+  100% { transform: scaleX(.38); }
+}
+
+/* ---- 空气透视薄雾、星空、流星与夏季光束默认态 ---- */
+.mist-band { opacity: .48; }
+.night-stars { opacity: 0; transition: opacity .95s ease; }
+.fireflies { transition: opacity .9s ease, filter .9s ease; }
+.star { fill: #fff9dc; transform-box: fill-box; transform-origin: center; }
+.star-sparkle { fill: #fffdf0; filter: drop-shadow(0 0 3px rgba(255, 248, 214, .8)); }
+.star-1 { animation: star-twinkle 3.2s ease-in-out infinite; }
+.star-2 { animation: star-twinkle 4.3s ease-in-out -1.1s infinite; }
+.star-3 { animation: star-twinkle 5.1s ease-in-out -2.4s infinite; }
+.star-4 { animation: star-twinkle 4.6s ease-in-out -0.7s infinite; }
+.star-5 { animation: star-twinkle 6.2s ease-in-out -3.1s infinite; }
+@keyframes star-twinkle {
+  0%, 100% { opacity: .24; transform: scale(.78); }
+  50% { opacity: 1; transform: scale(1.26); }
+}
+
+.shooting-star { opacity: 0; pointer-events: none; }
+.shooting-a { animation: shoot-a 11s ease-out -3s infinite; }
+.shooting-b { animation: shoot-b 16s ease-out -9s infinite; }
+@keyframes shoot-a {
+  0%, 84% { opacity: 0; transform: translate(220px, 64px) rotate(22deg); }
+  88% { opacity: .95; }
+  96% { opacity: 0; transform: translate(590px, 214px) rotate(22deg); }
+  100% { opacity: 0; transform: translate(590px, 214px) rotate(22deg); }
+}
+@keyframes shoot-b {
+  0%, 86% { opacity: 0; transform: translate(860px, 50px) rotate(26deg); }
+  90% { opacity: .88; }
+  97% { opacity: 0; transform: translate(1180px, 206px) rotate(26deg); }
+  100% { opacity: 0; transform: translate(1180px, 206px) rotate(26deg); }
+}
+
+.summer-rays { opacity: 0; pointer-events: none; transition: opacity .95s ease; }
+.summer-rays .ray-1 { animation: ray-pulse 7s ease-in-out infinite; }
+.summer-rays .ray-2 { animation: ray-pulse 8.5s ease-in-out -2.5s infinite; }
+.summer-rays .ray-3 { animation: ray-pulse 9.5s ease-in-out -4.8s infinite; }
+@keyframes ray-pulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: .95; }
+}
+
+/* ---- 4 时段天色与太阳/月亮造型（纯 CSS 声明，易维护） ---- */
+/* 清晨：粉杏霞光 + 柔和桃金初升旭日（偏小轻盈、慢转光芒、粉白晨云） */
+html[data-daypart="dawn"] #sky .sky-top { stop-color: #fbdcc8; }
+html[data-daypart="dawn"] #sky .sky-mid { stop-color: #fcead8; }
+html[data-daypart="dawn"] #sky .sky-low { stop-color: #e8f0d8; }
+html[data-daypart="dawn"] #sunGlow .sun-glow-a,
+html[data-daypart="dawn"] #sunGlow .sun-glow-b { stop-color: #ffd0a0; }
+html[data-daypart="dawn"] .sun-core { fill: #ffbc70; opacity: .94; transform: scale(.96); }
+html[data-daypart="dawn"] .sun-rays { stroke: #f29d5e; animation-duration: 64s; }
+html[data-daypart="dawn"] .cloud { fill: #fff1e6; opacity: .78; }
+html[data-daypart="dawn"] .mist-band { opacity: .88; }
+html[data-daypart="dawn"] .hill-far { fill: #e6ead0; }
+html[data-daypart="dawn"] .hill-mid { fill: #dbe6c8; }
+html[data-daypart="dawn"] .hill-near { fill: #cce0b3; }
+
+/* 白天：清澈高悬金黄晴日（光芒舒展明快、净白柔云） */
+html[data-daypart="day"] #sky .sky-top { stop-color: #f3fbed; }
+html[data-daypart="day"] #sky .sky-mid { stop-color: #edf7e2; }
+html[data-daypart="day"] #sky .sky-low { stop-color: #e2f1d1; }
+html[data-daypart="day"] #sunGlow .sun-glow-a,
+html[data-daypart="day"] #sunGlow .sun-glow-b { stop-color: #fff2a8; }
+html[data-daypart="day"] .sun-core { fill: #fadd68; opacity: .94; transform: scale(1.03); }
+html[data-daypart="day"] .sun-rays { stroke: #eab93e; animation-duration: 42s; }
+html[data-daypart="day"] .cloud { fill: #ffffff; opacity: .72; }
+
+/* 黄昏：饱满沉落的橘金夕阳（落日视觉放大、珊瑚暮云半遮、初现星火） */
+html[data-daypart="dusk"] #sky .sky-top { stop-color: #f2bba0; }
+html[data-daypart="dusk"] #sky .sky-mid { stop-color: #f7d4ae; }
+html[data-daypart="dusk"] #sky .sky-low { stop-color: #e5d0ad; }
+html[data-daypart="dusk"] #sunGlow .sun-glow-a,
+html[data-daypart="dusk"] #sunGlow .sun-glow-b { stop-color: #ffab68; }
+html[data-daypart="dusk"] .sun-core { fill: #ee7d3b; opacity: .96; transform: scale(1.12); }
+html[data-daypart="dusk"] .sun-rays { stroke: #e06a2e; animation-duration: 72s; }
+html[data-daypart="dusk"] .cloud { fill: #ffe1c8; opacity: .76; }
+html[data-daypart="dusk"] .mist-band { opacity: .72; }
+html[data-daypart="dusk"] .hill-far { fill: #dccfb0; }
+html[data-daypart="dusk"] .hill-mid { fill: #d0cfa6; }
+html[data-daypart="dusk"] .hill-near { fill: #bec697; }
+html[data-daypart="dusk"] .night-stars { opacity: .45; }
+html[data-daypart="dusk"] .fireflies { opacity: .95; filter: drop-shadow(0 0 6px #ffde6a); }
+html[data-daypart="dusk"] {
+  --shadow-card: 0 6px 20px #7a4c2818;
+  --shadow-card-hover: 0 16px 32px #7a4c2829;
+}
+
+/* 浅色主题在真实夜晚（非预览）时：清凉月白暮蓝天色 + 淡星 + 云间弯月 */
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) #sky .sky-top { stop-color: #d6e4ee; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) #sky .sky-mid { stop-color: #dfe9ee; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) #sky .sky-low { stop-color: #d8e7df; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) .hill-far { fill: #cedfd9; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) .hill-mid { fill: #c4d9cf; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) .hill-near { fill: #b6d0c2; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) .night-stars { opacity: .55; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) .star { fill: #7f9db5; }
+html[data-daypart="night"]:not([data-theme="dusk"]):not([data-preview-daypart="on"]) .fireflies { opacity: .92; filter: drop-shadow(0 0 6px #f3c846); }
+
+/* 深色夜空：dusk 主题或预览「夜晚」时，深邃森林星空 + 流星 + 幽蓝夜云半遮弯月 */
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) #sky .sky-top,
+html[data-preview-daypart="on"][data-daypart="night"] #sky .sky-top { stop-color: #0c171f; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) #sky .sky-mid,
+html[data-preview-daypart="on"][data-daypart="night"] #sky .sky-mid { stop-color: #13252d; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) #sky .sky-low,
+html[data-preview-daypart="on"][data-daypart="night"] #sky .sky-low { stop-color: #1c332d; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .hill-far,
+html[data-preview-daypart="on"][data-daypart="night"] .hill-far { fill: #1a2d27; opacity: .94; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .hill-mid,
+html[data-preview-daypart="on"][data-daypart="night"] .hill-mid { fill: #152520; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .hill-near,
+html[data-preview-daypart="on"][data-daypart="night"] .hill-near { fill: #101e19; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .mist-band,
+html[data-preview-daypart="on"][data-daypart="night"] .mist-band { opacity: .16; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .night-stars,
+html[data-preview-daypart="on"][data-daypart="night"] .night-stars { opacity: 1; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .fireflies,
+html[data-preview-daypart="on"][data-daypart="night"] .fireflies { opacity: 1; filter: drop-shadow(0 0 8px #ffe478); }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .paper-grain,
+html[data-preview-daypart="on"][data-daypart="night"] .paper-grain { opacity: .035; mix-blend-mode: screen; }
+
+/* 临时预览模式下的界面令牌映射：绝不改写用户已保存的 theme 设置 */
+html[data-preview-daypart="on"][data-daypart="night"] {
+  color-scheme: dark;
+  --bg: #122026; --ink: #dbe6dd; --ink-2: #eaf3ec; --ink-3: #cfdccf;
+  --muted: #93a79a; --muted-2: #7f9387; --faint: #6d8175;
+  --line: #36433c; --line-soft: #2c3832; --line-strong: #415046;
+  --green: #9cc47c; --green-soft: #7ba262; --icon: #8fa78c;
+  --paper: #1d2825; --panel: #1b2523; --surface: #232f2bcc;
+  --glass: #1a2422c4; --card: #1d2825e0; --card-warm: #1f2a27e0;
+  --tint: #283631; --tint-2: #293832; --tint-3: #2c3c36;
+  --accent: #334530; --accent-2: #3d5239; --on-accent: #d8e8c8;
+  --track: #2a3733; --bar-a: #7fa863; --bar-b: #32423b; --bar-warm: #b09a5e;
+  --pill-bg: #364e36; --pill-ink: #dff2cc; --pill-line: #496647; --pill-hover: #415d40;
+  --shadow-card: 0 5px 16px #0000004d; --shadow-card-hover: 0 14px 28px #00000073;
+  --garden-opacity: .84;
+}
+html[data-preview-daypart="on"][data-daypart="night"] .cloud { fill: #8fa79a; opacity: .12; }
+html[data-preview-daypart="on"][data-daypart="night"] #moon .moon-star { opacity: .95; fill: #fff6cf; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .moon-core,
+html[data-preview-daypart="on"][data-daypart="night"] .moon-core { fill: #fff7d6; stroke: #e3d69a; }
+
+html[data-preview-daypart="on"][data-daypart="dawn"],
+html[data-preview-daypart="on"][data-daypart="day"],
+html[data-preview-daypart="on"][data-daypart="dusk"] {
+  color-scheme: light;
+  --bg: #f4f8eb; --ink: #35553d; --ink-2: #4f7152; --ink-3: #5f7c57;
+  --muted: #7c9276; --muted-2: #8ba17e; --faint: #9baa91;
+  --line: #d6e2c5; --line-soft: #e0e9d2; --line-strong: #cbdcba;
+  --green: #6c9466; --green-soft: #9dbb84; --icon: #86a079;
+  --paper: #fffef5; --panel: #fbfdf5; --surface: #fffef8e6;
+  --glass: #fffef8a6; --card: #fffef8e3; --card-warm: #fffdf2e6;
+  --tint: #eef5e2; --tint-2: #edf5df; --tint-3: #eaf2dc;
+  --accent: #dce9c9; --accent-2: #cbdcaf; --on-accent: #4e7049;
+  --track: #e3ecd4; --bar-a: #9cc47c; --bar-b: #dfe8d0; --bar-warm: #d3bf83;
+  --pill-bg: #dff0c6; --pill-ink: #3d6a43; --pill-line: #c6e0a4; --pill-hover: #d3eab4;
+  --garden-opacity: 1;
+}
+
+/* ---- 四季氛围与粒子（各季节漂浮物干净独立，互不串扰） ---- */
+.season-petals, .season-summer-motes, .season-leaves, .season-snow {
+  opacity: 0; pointer-events: none; transition: opacity .85s ease;
+}
+
+/* 春：樱粉微晕晴空 + 嫩抹茶春坡 + 新绿芦苇 + 14 片樱花瓣 */
+html[data-season="spring"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-top,
+html[data-preview-daypart="on"][data-season="spring"][data-daypart="day"] #sky .sky-top { stop-color: #fdf2f6; }
+html[data-season="spring"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-mid,
+html[data-preview-daypart="on"][data-season="spring"][data-daypart="day"] #sky .sky-mid { stop-color: #f9f3f2; }
+html[data-season="spring"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-low,
+html[data-preview-daypart="on"][data-season="spring"][data-daypart="day"] #sky .sky-low { stop-color: #ebf5e1; }
+html[data-season="spring"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-far,
+html[data-preview-daypart="on"][data-season="spring"]:not([data-daypart="night"]) .hill-far { fill: #dcf0c2; }
+html[data-season="spring"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-mid,
+html[data-preview-daypart="on"][data-season="spring"]:not([data-daypart="night"]) .hill-mid { fill: #c9e7a6; }
+html[data-season="spring"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-near,
+html[data-preview-daypart="on"][data-season="spring"]:not([data-daypart="night"]) .hill-near { fill: #b5dc8d; }
+html[data-season="spring"] .season-petals { opacity: 1; }
+.petal { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 2px 2px rgba(210, 100, 140, .2)); }
+.petal-1  { animation: petal-fall-a 11s linear -1.5s infinite; }
+.petal-2  { animation: petal-fall-b 13.5s linear -5.2s infinite; }
+.petal-3  { animation: petal-fall-a 10.5s linear -7.8s infinite; }
+.petal-4  { animation: petal-fall-c 14.5s linear -3.1s infinite; }
+.petal-5  { animation: petal-fall-b 12s linear -9.4s infinite; }
+.petal-6  { animation: petal-fall-a 13s linear -6.0s infinite; }
+.petal-7  { animation: petal-fall-c 11.5s linear -2.2s infinite; }
+.petal-8  { animation: petal-fall-b 15s linear -10.5s infinite; }
+.petal-9  { animation: petal-fall-a 10.8s linear -4.4s infinite; }
+.petal-10 { animation: petal-fall-c 13.8s linear -8.6s infinite; }
+.petal-11 { animation: petal-fall-b 12.4s linear -0.8s infinite; }
+.petal-12 { animation: petal-fall-a 14.2s linear -6.9s infinite; }
+.petal-13 { animation: petal-fall-c 11.8s linear -3.7s infinite; }
+.petal-14 { animation: petal-fall-b 12.8s linear -11.2s infinite; }
+@keyframes petal-fall-a {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: .94; }
+  35%  { transform: translate(65px, 310px) rotate(130deg) scaleX(.75); }
+  70%  { transform: translate(110px, 640px) rotate(255deg) scaleX(1); opacity: .84; }
+  100% { transform: translate(175px, 950px) rotate(360deg); opacity: 0; }
+}
+@keyframes petal-fall-b {
+  0%   { transform: translate(0, 0) rotate(25deg); opacity: 0; }
+  10%  { opacity: .9; }
+  38%  { transform: translate(-55px, 340px) rotate(-115deg) scaleX(.7); }
+  72%  { transform: translate(-95px, 660px) rotate(-240deg) scaleX(1); opacity: .8; }
+  100% { transform: translate(-150px, 950px) rotate(-350deg); opacity: 0; }
+}
+@keyframes petal-fall-c {
+  0%   { transform: translate(0, 0) rotate(-15deg); opacity: 0; }
+  9%   { opacity: .88; }
+  33%  { transform: translate(40px, 300px) rotate(95deg); }
+  66%  { transform: translate(-25px, 620px) rotate(210deg); opacity: .78; }
+  100% { transform: translate(45px, 950px) rotate(320deg); opacity: 0; }
+}
+
+/* 夏：通透夏日晴蓝 + 丁达尔光束 + 翡翠绿坡 + 白天蒲公英微尘 + 夜晚萤火虫 */
+html[data-season="summer"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-top,
+html[data-preview-daypart="on"][data-season="summer"][data-daypart="day"] #sky .sky-top { stop-color: #e4f4fc; }
+html[data-season="summer"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-mid,
+html[data-preview-daypart="on"][data-season="summer"][data-daypart="day"] #sky .sky-mid { stop-color: #ecf7f1; }
+html[data-season="summer"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-low,
+html[data-preview-daypart="on"][data-season="summer"][data-daypart="day"] #sky .sky-low { stop-color: #dff2d5; }
+html[data-season="summer"]:not([data-theme="dusk"]):not([data-daypart="night"]) .summer-rays,
+html[data-preview-daypart="on"][data-season="summer"]:not([data-daypart="night"]) .summer-rays { opacity: 1; }
+html[data-season="summer"]:not([data-theme="dusk"]):not([data-daypart="night"]) .season-summer-motes,
+html[data-preview-daypart="on"][data-season="summer"]:not([data-daypart="night"]) .season-summer-motes { opacity: 1; }
+html[data-season="summer"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-far,
+html[data-preview-daypart="on"][data-season="summer"]:not([data-daypart="night"]) .hill-far { fill: #c7e6ac; }
+html[data-season="summer"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-mid,
+html[data-preview-daypart="on"][data-season="summer"]:not([data-daypart="night"]) .hill-mid { fill: #b1dc8f; }
+html[data-season="summer"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-near,
+html[data-preview-daypart="on"][data-season="summer"]:not([data-daypart="night"]) .hill-near { fill: #9ad075; }
+html[data-season="summer"] .fireflies { opacity: 1; filter: drop-shadow(0 0 7px #f5cb42); }
+.smote { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 1px 2.5px rgba(92, 134, 88, .38)); }
+.smote-1  { animation: summer-float-a 14s linear -1.5s infinite; }
+.smote-2  { animation: summer-float-b 16s linear -5.0s infinite; }
+.smote-3  { animation: summer-float-a 13s linear -8.2s infinite; }
+.smote-4  { animation: summer-float-b 15.5s linear -3.4s infinite; }
+.smote-5  { animation: summer-float-a 14.8s linear -10.1s infinite; }
+.smote-6  { animation: summer-float-b 12.5s linear -6.6s infinite; }
+.smote-7  { animation: summer-float-a 15.2s linear -2.1s infinite; }
+.smote-8  { animation: summer-float-b 13.8s linear -9.4s infinite; }
+.smote-9  { animation: summer-float-a 16.4s linear -4.7s infinite; }
+.smote-10 { animation: summer-float-b 14.2s linear -7.5s infinite; }
+.smote-11 { animation: summer-float-a 12.8s linear -11.2s infinite; }
+.smote-12 { animation: summer-float-b 15.0s linear -0.9s infinite; }
+@keyframes summer-float-a {
+  0%   { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
+  12%  { opacity: .9; }
+  50%  { transform: translate(78px, -340px) rotate(12deg); opacity: .82; }
+  88%  { opacity: .55; }
+  100% { transform: translate(145px, -720px) rotate(-6deg); opacity: 0; }
+}
+@keyframes summer-float-b {
+  0%   { transform: translate(0, 0) rotate(6deg); opacity: 0; }
+  12%  { opacity: .85; }
+  50%  { transform: translate(-60px, -360px) rotate(-14deg); opacity: .75; }
+  88%  { opacity: .5; }
+  100% { transform: translate(-115px, -740px) rotate(10deg); opacity: 0; }
+}
+
+.firefly { transform-box: fill-box; animation: firefly-dance 5.8s ease-in-out infinite; }
+.firefly-b { animation-delay: -1.8s; animation-duration: 6.8s; }
+.firefly-c { animation-delay: -3.5s; animation-duration: 5.4s; }
+.firefly-d { animation-delay: -0.9s; animation-duration: 7.4s; }
+.firefly-e { animation-delay: -2.9s; animation-duration: 6.1s; }
+.firefly-f { animation-delay: -4.4s; animation-duration: 7.9s; }
+.firefly-g { animation-delay: -1.3s; animation-duration: 5.6s; }
+.firefly-h { animation-delay: -3.8s; animation-duration: 6.6s; }
+.firefly-i { animation-delay: -2.2s; animation-duration: 7.1s; }
+.firefly-j { animation-delay: -5.0s; animation-duration: 6.3s; }
+@keyframes firefly-dance {
+  0%, 100% { opacity: .22; transform: translate(0, 0) scale(.85); }
+  35% { opacity: 1; transform: translate(18px, -24px) scale(1.22); }
+  70% { opacity: .65; transform: translate(-12px, -38px) scale(1.05); }
+}
+
+/* 秋：暖杏琥珀秋空 + 金黄麦浪草坡 + 枯金芦苇 + 12 片枫叶银杏叶翻飞 */
+html[data-season="autumn"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-top,
+html[data-preview-daypart="on"][data-season="autumn"][data-daypart="day"] #sky .sky-top { stop-color: #fdf1dc; }
+html[data-season="autumn"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-mid,
+html[data-preview-daypart="on"][data-season="autumn"][data-daypart="day"] #sky .sky-mid { stop-color: #f9e4c2; }
+html[data-season="autumn"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-low,
+html[data-preview-daypart="on"][data-season="autumn"][data-daypart="day"] #sky .sky-low { stop-color: #efd4a4; }
+html[data-season="autumn"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-far,
+html[data-preview-daypart="on"][data-season="autumn"]:not([data-daypart="night"]) .hill-far { fill: #ead19f; }
+html[data-season="autumn"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-mid,
+html[data-preview-daypart="on"][data-season="autumn"]:not([data-daypart="night"]) .hill-mid { fill: #deb673; }
+html[data-season="autumn"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-near,
+html[data-preview-daypart="on"][data-season="autumn"]:not([data-daypart="night"]) .hill-near { fill: #cd9c52; }
+html[data-season="autumn"]:not([data-theme="dusk"]):not([data-daypart="night"]) .reed-stem,
+html[data-preview-daypart="on"][data-season="autumn"]:not([data-daypart="night"]) .reed-stem,
+html[data-season="autumn"]:not([data-theme="dusk"]):not([data-daypart="night"]) .grass-tufts,
+html[data-preview-daypart="on"][data-season="autumn"]:not([data-daypart="night"]) .grass-tufts { stroke: #be8942; }
+html[data-season="autumn"]:not([data-theme="dusk"]):not([data-daypart="night"]) .reed-leaf,
+html[data-preview-daypart="on"][data-season="autumn"]:not([data-daypart="night"]) .reed-leaf { fill: #d7a356; }
+html[data-season="autumn"] .season-leaves { opacity: 1; }
+html[data-season="autumn"] .leaf-a,
+html[data-season="autumn"] .leaf-d { fill: #dd8334; opacity: .9; }
+html[data-season="autumn"] .leaf-b,
+html[data-season="autumn"] .leaf-e { fill: #c9582e; opacity: .88; }
+html[data-season="autumn"] .leaf-c { fill: #e8b53f; opacity: .86; }
+.leaf-d { animation: drift-a 16s ease-in-out -4s infinite; }
+.leaf-e { animation: drift-b 19s ease-in-out -9s infinite reverse; }
+.aleaf { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 2px 3px rgba(130, 58, 18, .24)); }
+.aleaf-1  { animation: petal-fall-a 11.5s linear -1.2s infinite; }
+.aleaf-2  { animation: petal-fall-b 13s linear -4.8s infinite; }
+.aleaf-3  { animation: petal-fall-c 12.2s linear -8.1s infinite; }
+.aleaf-4  { animation: petal-fall-a 14s linear -2.6s infinite; }
+.aleaf-5  { animation: petal-fall-b 11s linear -6.4s infinite; }
+.aleaf-6  { animation: petal-fall-c 13.6s linear -9.8s infinite; }
+.aleaf-7  { animation: petal-fall-a 12.8s linear -3.5s infinite; }
+.aleaf-8  { animation: petal-fall-b 14.4s linear -7.3s infinite; }
+.aleaf-9  { animation: petal-fall-c 10.6s linear -5.1s infinite; }
+.aleaf-10 { animation: petal-fall-a 13.2s linear -10.4s infinite; }
+.aleaf-11 { animation: petal-fall-b 12s linear -1.9s infinite; }
+.aleaf-12 { animation: petal-fall-c 13.8s linear -8.9s infinite; }
+
+/* 冬：清冷冰雾天色 + 霜青草坡 + 霜蓝芦苇 + 纯净雪花（隐藏萤火虫与绿叶） */
+html[data-season="winter"] .fireflies,
+html[data-season="winter"] .leaf-float { opacity: 0 !important; }
+html[data-season="winter"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-top,
+html[data-preview-daypart="on"][data-season="winter"][data-daypart="day"] #sky .sky-top { stop-color: #e2eef6; }
+html[data-season="winter"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-mid,
+html[data-preview-daypart="on"][data-season="winter"][data-daypart="day"] #sky .sky-mid { stop-color: #d9e8f2; }
+html[data-season="winter"][data-daypart="day"]:not([data-theme="dusk"]) #sky .sky-low,
+html[data-preview-daypart="on"][data-season="winter"][data-daypart="day"] #sky .sky-low { stop-color: #cee0ec; }
+html[data-season="winter"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-far,
+html[data-preview-daypart="on"][data-season="winter"]:not([data-daypart="night"]) .hill-far { fill: #ccdee8; }
+html[data-season="winter"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-mid,
+html[data-preview-daypart="on"][data-season="winter"]:not([data-daypart="night"]) .hill-mid { fill: #bcd3e0; }
+html[data-season="winter"]:not([data-theme="dusk"]):not([data-daypart="night"]) .hill-near,
+html[data-preview-daypart="on"][data-season="winter"]:not([data-daypart="night"]) .hill-near { fill: #aac6d6; }
+html[data-season="winter"]:not([data-theme="dusk"]):not([data-daypart="night"]) .reed-stem,
+html[data-preview-daypart="on"][data-season="winter"]:not([data-daypart="night"]) .reed-stem,
+html[data-season="winter"]:not([data-theme="dusk"]):not([data-daypart="night"]) .grass-tufts,
+html[data-preview-daypart="on"][data-season="winter"]:not([data-daypart="night"]) .grass-tufts { stroke: #91adbe; }
+html[data-season="winter"]:not([data-theme="dusk"]):not([data-daypart="night"]) .reed-leaf,
+html[data-preview-daypart="on"][data-season="winter"]:not([data-daypart="night"]) .reed-leaf { fill: #aec6d4; }
+html[data-season="winter"] .mist-band { opacity: .86; }
+html[data-season="winter"] .season-snow { opacity: 1; }
+.snow-crystal {
+  fill: none;
+  stroke: #7aa6c4;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, .95));
+}
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .snow-crystal,
+html[data-preview-daypart="on"][data-daypart="night"] .snow-crystal {
+  stroke: #dff1fb;
+  filter: drop-shadow(0 0 4px rgba(190, 228, 248, .7));
+}
+.flake-1  { animation: crystal-fall 11.5s linear -1s infinite; }
+.flake-2  { animation: crystal-fall-slow 15.5s linear -4.2s infinite; }
+.flake-3  { animation: crystal-fall 10.8s linear -7.1s infinite; }
+.flake-4  { animation: crystal-fall-slow 14.2s linear -2.6s infinite; }
+.flake-5  { animation: crystal-fall 12.6s linear -8.8s infinite; }
+.flake-6  { animation: crystal-fall-slow 16.5s linear -5.4s infinite; }
+.flake-7  { animation: crystal-fall 11.8s linear -1.8s infinite; }
+.flake-8  { animation: crystal-fall-slow 15s linear -10.2s infinite; }
+.flake-9  { animation: crystal-fall 11.2s linear -6.2s infinite; }
+.flake-10 { animation: crystal-fall-slow 13.8s linear -3.5s infinite; }
+.flake-11 { animation: crystal-fall 12.2s linear -7.9s infinite; }
+.flake-12 { animation: crystal-fall-slow 16.2s linear -11.5s infinite; }
+.flake-13 { animation: crystal-fall 13.4s linear -0.7s infinite; }
+.flake-14 { animation: crystal-fall-slow 14.8s linear -9.1s infinite; }
+.flake-15 { animation: crystal-fall 12s linear -6.6s infinite; }
+.flake-16 { animation: crystal-fall-slow 15.2s linear -4.9s infinite; }
+@keyframes crystal-fall {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: .94; }
+  50%  { transform: translate(34px, 470px) rotate(180deg); opacity: .86; }
+  92%  { opacity: .7; }
+  100% { transform: translate(-20px, 950px) rotate(360deg); opacity: 0; }
+}
+@keyframes crystal-fall-slow {
+  0%   { transform: translate(0, 0) rotate(30deg); opacity: 0; }
+  10%  { opacity: .8; }
+  50%  { transform: translate(-28px, 470px) rotate(-150deg); opacity: .74; }
+  90%  { opacity: .58; }
+  100% { transform: translate(24px, 950px) rotate(-330deg); opacity: 0; }
+}
+
+/* ---- 自然微风：芦苇、草丛与小花错峰轻摆 ---- */
+.reed-left  { transform-box: fill-box; transform-origin: bottom center; animation: reed-sway 5.8s ease-in-out infinite; }
+.reed-right { transform-box: fill-box; transform-origin: bottom center; animation: reed-sway 6.4s ease-in-out -2.6s infinite; }
+.grass-tufts { transform-box: fill-box; transform-origin: bottom center; animation: grass-sway 6.8s ease-in-out -1.5s infinite; }
+.flower-c { animation-delay: -1.4s; animation-duration: 5.4s; }
+.flower-d { animation-delay: -3.6s; animation-duration: 4.8s; }
+@keyframes reed-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(4.2deg); }
+}
+@keyframes grass-sway {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(2.4deg); }
+}
+
+/* ---- 花园交互彩蛋：青蛙（含三连点爱心）、蝴蝶与蘑菇孢子 ---- */
+.frog { pointer-events: auto; cursor: pointer; }
+.frog-body { transform-box: fill-box; transform-origin: 50% 92%; }
+.frog-cheek { transition: opacity .25s ease; }
+.frog:hover .frog-cheek { opacity: .95; }
+.frog.hop .frog-body { animation: frog-hop .62s cubic-bezier(.34, 1.56, .64, 1); }
+.frog.joy .frog-body { animation: frog-joy .86s cubic-bezier(.34, 1.56, .64, 1); }
+.frog.joy .frog-cheek { opacity: 1; }
+.frog-heart { fill: #f095a4; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.frog.joy .frog-heart { animation: heart-float 1.25s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes frog-joy {
+  0%   { transform: translateY(0) scale(1, 1); }
+  18%  { transform: translateY(4px) scale(1.1, .88); }
+  42%  { transform: translateY(-28px) scale(.94, 1.1) rotate(-5deg); }
+  64%  { transform: translateY(-10px) scale(1.04, .96) rotate(4deg); }
+  82%  { transform: translateY(-18px) scale(.98, 1.04) rotate(-2deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+@keyframes heart-float {
+  0%   { opacity: 0; transform: translateY(8px) scale(.45); }
+  24%  { opacity: .96; transform: translateY(-12px) scale(1.12); }
+  70%  { opacity: .82; transform: translateY(-34px) scale(1); }
+  100% { opacity: 0; transform: translateY(-50px) scale(.9); }
+}
+
+.mushroom { pointer-events: auto; cursor: pointer; }
+.mushroom-body { transform-box: fill-box; transform-origin: center bottom; transition: filter .22s ease; }
+.mushroom:hover .mushroom-body { filter: drop-shadow(0 0 6px rgba(235, 195, 160, .65)); }
+.mushroom.boing .mushroom-body { animation: mushroom-boing .64s cubic-bezier(.34, 1.56, .64, 1); }
+.mushroom-spores { pointer-events: none; }
+.mushroom-spores circle { opacity: 0; transform-box: fill-box; transform-origin: center; fill: #f4d88c; }
+html[data-theme="dusk"]:not([data-preview-daypart="on"]) .mushroom-spores circle,
+html[data-preview-daypart="on"][data-daypart="night"] .mushroom-spores circle {
+  fill: #fff2a6; filter: drop-shadow(0 0 5px #ffe270);
+}
+.mushroom.boing .spore-1 { animation: spore-puff-l 1.08s cubic-bezier(.22, 1, .36, 1) 0s both; }
+.mushroom.boing .spore-2 { animation: spore-puff-c 1.12s cubic-bezier(.22, 1, .36, 1) .08s both; }
+.mushroom.boing .spore-3 { animation: spore-puff-r 1.08s cubic-bezier(.22, 1, .36, 1) .14s both; }
+.mushroom.boing .spore-4 { animation: spore-puff-c 1.02s cubic-bezier(.22, 1, .36, 1) .2s both; }
+@keyframes mushroom-boing {
+  0%   { transform: scale(1, 1); }
+  22%  { transform: scale(1.2, .76); }
+  54%  { transform: scale(.88, 1.16); }
+  80%  { transform: scale(1.05, .95); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes spore-puff-l {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
+  22%  { opacity: .95; transform: translate(-10px, -14px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-22px, -44px) scale(.75); }
+}
+@keyframes spore-puff-c {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
+  22%  { opacity: .92; transform: translate(2px, -18px) scale(1.08); }
+  100% { opacity: 0; transform: translate(-4px, -52px) scale(.7); }
+}
+@keyframes spore-puff-r {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
+  22%  { opacity: .95; transform: translate(11px, -13px) scale(1.1); }
+  100% { opacity: 0; transform: translate(24px, -42px) scale(.75); }
+}
+@keyframes frog-hop {
+  0%   { transform: translateY(0) scale(1, 1); }
+  18%  { transform: translateY(3px) scale(1.07, .92); }
+  48%  { transform: translateY(-20px) scale(.96, 1.07); }
+  76%  { transform: translateY(2px) scale(1.03, .97); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+.butterfly-flight { pointer-events: auto; cursor: pointer; transform-box: fill-box; transform-origin: center; }
+.butterfly-flight.soar { animation: butterfly-soar 1.75s cubic-bezier(.42, 0, .2, 1); }
+@keyframes butterfly-soar {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25%  { transform: translate(46px, -58px) rotate(18deg) scale(1.1); }
+  55%  { transform: translate(-32px, -84px) rotate(-16deg) scale(1.05); }
+  80%  { transform: translate(18px, -24px) rotate(8deg) scale(1); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+.frog-bubble {
+  position: fixed; z-index: 6; pointer-events: none;
+  padding: 6px 12px; border-radius: 14px 14px 14px 4px;
+  background: var(--paper); color: var(--ink-2);
+  border: 1px solid var(--line); box-shadow: var(--shadow-card-hover);
+  backdrop-filter: blur(10px);
+  font-size: 12px; white-space: nowrap;
+  opacity: 0; transform: translate(-20%, -100%) translateY(6px) scale(.94);
+  transition: opacity .24s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.frog-bubble.show {
+  opacity: 1; transform: translate(-20%, -100%) translateY(-4px) scale(1);
+}
+
+/* ---- 玻璃拟态、高光描边与高级微交互 ---- */
+.search {
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-search), inset 0 1px 0 rgba(255, 255, 255, .55);
+  transition: background .65s ease, box-shadow .28s cubic-bezier(.22, 1, .36, 1), border-color .45s ease, transform .28s cubic-bezier(.22, 1, .36, 1);
+}
+.search:focus-within {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 4px var(--tint-2), 0 12px 28px #6c94661c;
+}
+.search button { transition: background .18s ease, transform .2s cubic-bezier(.22, 1, .36, 1); }
+.search button:active { transform: scale(.97); }
+
+.group {
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, .5);
+  animation: rise-in .42s cubic-bezier(.22, 1, .36, 1) .16s both;
+  transition: background .65s ease, transform .32s cubic-bezier(.22, 1, .36, 1), box-shadow .32s cubic-bezier(.22, 1, .36, 1), border-color .45s ease;
+}
+.group:nth-child(2) { animation-delay: .205s; }
+.group:nth-child(3) { animation-delay: .25s; }
+.group:nth-child(4) { animation-delay: .295s; }
+.site-link { transition: background .16s ease, transform .24s cubic-bezier(.22, 1, .36, 1); }
+.site-icon { transition: transform .28s cubic-bezier(.34, 1.56, .64, 1); }
+.site-link:hover .site-icon { transform: rotate(-7deg) scale(1.09); }
+
+/* 首屏柔和级联入场（总时长 <= 380ms） */
+.topbar { animation: rise-in .34s cubic-bezier(.22, 1, .36, 1) 0ms both; }
+.welcome { animation: rise-in .36s cubic-bezier(.22, 1, .36, 1) .045s both; }
+.search { animation: rise-in .38s cubic-bezier(.22, 1, .36, 1) .09s both; }
+.pulse { animation: rise-in .38s cubic-bezier(.22, 1, .36, 1) .13s both; }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- 进度条悬停剩余时间气泡 ---- */
+.pulse-item { position: relative; cursor: default; }
+.pulse-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 4;
+  padding: 4px 9px; border-radius: 8px; white-space: nowrap;
+  background: var(--paper); color: var(--ink-2);
+  border: 1px solid var(--line); box-shadow: var(--shadow-card-hover);
+  backdrop-filter: blur(8px); font-size: 11px; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 4px);
+  transition: opacity .18s ease, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+.pulse-tip:empty { display: none; }
+.pulse-item:hover .pulse-tip { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- 氛围预览微缩图标按钮与下拉浮层（右上角动效开关旁） ---- */
+.preview-anchor { position: relative; display: inline-flex; align-items: center; }
+.preview-icon-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; margin-left: 2px;
+  border: 1px solid transparent; border-radius: 50%;
+  background: transparent; color: var(--muted);
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.preview-icon-btn svg {
+  width: 13px; height: 13px; fill: none; stroke: currentColor;
+  stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+}
+.preview-icon-btn:hover { background: var(--tint); color: var(--ink-2); }
+.preview-icon-btn.is-previewing { background: var(--tint-2); border-color: var(--green-soft); color: var(--green); }
+.preview-icon-btn.is-previewing::after {
+  content: ""; position: absolute; right: 2px; top: 2px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--green);
+}
+.preview-popover {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 12;
+  width: max-content; min-width: 312px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 9px;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 14px;
+  box-shadow: var(--shadow-card-hover); backdrop-filter: blur(12px);
+  animation: rise-in .18s cubic-bezier(.22, 1, .36, 1) both;
+}
+.preview-popover[hidden] { display: none; }
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.preview-reset {
+  border: 0; background: transparent; padding: 2px 6px; border-radius: 6px;
+  font-size: 11px; color: var(--green); white-space: nowrap; transition: background .15s ease;
+}
+.preview-reset:hover { background: var(--tint); }
+.preview-row { display: flex; align-items: center; gap: 8px; }
+.preview-label { flex: none; width: 28px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.preview-chips { display: flex; flex-wrap: nowrap; gap: 5px; }
+.preview-chips button {
+  border: 1px solid var(--line-soft); background: var(--tint-2); color: var(--ink-3);
+  border-radius: 8px; padding: 4px 9px; font-size: 11.5px; line-height: 1.45; white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.preview-chips button:hover { border-color: var(--green-soft); color: var(--ink); }
+.preview-chips button[aria-pressed="true"] {
+  background: var(--accent); border-color: var(--green); color: var(--on-accent); font-weight: 500;
+}
+
+/* ---- 动效关闭时全部归零 ---- */
+body.no-motion .layer-far,
+body.no-motion .layer-mid,
+body.no-motion .layer-near { transform: none !important; }
+body.no-motion .topbar,
+body.no-motion .welcome,
+body.no-motion .search,
+body.no-motion .pulse { opacity: 1; transform: none; }
+body.no-motion .season-petals,
+body.no-motion .season-summer-motes,
+body.no-motion .season-leaves,
+body.no-motion .season-snow,
+body.no-motion .summer-rays,
+body.no-motion .shooting-star,
+body.no-motion .moon-zzz,
+body.no-motion .mushroom-spores,
+body.no-motion .cloud-drops,
+body.no-motion .frog-heart,
+body.no-motion #wish-layer { opacity: 0 !important; }
+
+/* 标签页切入后台时暂停全页 CSS 动画，降低多标签后台 GPU/CPU 占用 */
+body.page-hidden *,
+body.page-hidden *::before,
+body.page-hidden *::after { animation-play-state: paused !important; }

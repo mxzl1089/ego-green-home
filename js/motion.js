@@ -22,6 +22,7 @@ function paint() {
 export function setMotion(on, persist = false) {
   enabled = Boolean(on);
   paint();
+  document.dispatchEvent(new CustomEvent("motion:change", { detail: { enabled } }));
   if (persist) write(STORAGE_KEYS.motion, enabled);
 }
 

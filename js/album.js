@@ -22,7 +22,7 @@ const PANEL_FOOT = 15;
 const PANEL_BOTTOM_SAFE = 14;
 const PANEL_MAX_WIDTH = 2400;
 const PANEL_MAX_HEIGHT = 2400;
-const BAR_ROW = 22;      // 展开态进度条那一行的高度，和 style.css 的 #media-range 一致
+const BAR_ROW = 46;      // 展开态底部进度胶囊（38px）+ 间距（8px），与 style.css 对齐
 
 /* 拖动 / 收起的时序：位移不到阈值当单击，鼠标离开后给一点宽限 */
 const DRAG_SLOP = 4;
@@ -57,10 +57,20 @@ async function encodePair(blob) {
 export function initAlbum() {
   const root = $("#media-mini");
   const view = $("#media-view");
-  const range = $("#media-range");
+  const bar = $("#media-bar");
+  const track = $("#media-track");
+  const tip = $("#media-tip");
+  const prevBtn = $("#media-prev");
+  const nextBtn = $("#media-next");
   const counter = $("#media-counter");
+  const barCounter = $("#media-bar-counter");
   const input = $("#media-input");
-  if (!root || !view || !range || !counter || !input) return;
+  if (!root || !view || !bar || !track || !counter || !input) return;
+
+  const setCounter = (value) => {
+    counter.textContent = value;
+    if (barCounter) barCounter.textContent = value;
+  };
 
   let entries = [];        // [{ name }]
   let index = 0;
@@ -76,6 +86,7 @@ export function initAlbum() {
   /* 自由摆放：按住大图直接拖，位移超过 4px 才算拖拽（否则当单击收起）。
      drag 记按下时的鼠标位置和卡片位置，拖动全程用两者的差值算新位置。 */
   let drag = null;
+  let scrubbing = false;
   /* 拖过的位置可能离缩略图很远：展开那一刻大图根本不盖住鼠标，
      不做处理会被立刻判成「移开」而收起。armed 记「鼠标真的进过大图」，
      进了之后才恢复「移开就收」。 */
@@ -92,22 +103,19 @@ export function initAlbum() {
     root.style.display = prefs.enabled && entries.length ? "" : "none";
   }
 
-  /* 按媒体真实比例算展开尺寸：16:9 就是 16:9 的窗口，竖图就是竖窗 */
-  function layout(el) {
-    if (!el) return;
-    const ratio = (el.naturalWidth || el.videoWidth || 16) / (el.naturalHeight || el.videoHeight || 9);
+  /* 展开态使用稳定舞台尺寸（只随视口大小变，不随单张图的宽高比跳动）：
+     图片在透明画布内 object-fit: contain 居中，正下方的进度胶囊全程一像素不晃，
+     且左键拖动整块时进度条跟着大图一起移动并记住位置。 */
+  function layout() {
     const maxW = Math.min(window.innerWidth - PANEL_SIDE * 2, PANEL_MAX_WIDTH);
     const maxH = Math.max(
-      160,
-      Math.min(window.innerHeight - PANEL_TOP - PANEL_BOTTOM_SAFE - PANEL_FOOT, PANEL_MAX_HEIGHT)
+      220,
+      Math.min(window.innerHeight - PANEL_TOP - PANEL_BOTTOM_SAFE - BAR_ROW - PANEL_FOOT, PANEL_MAX_HEIGHT)
     );
-    const width = Math.min(maxW, maxH * ratio);
-    const height = Math.round(width / ratio);
+    const width = Math.min(maxW, Math.round(maxH * 1.48));
     root.style.setProperty("--media-w", `${Math.round(width)}px`);
-    root.style.setProperty("--media-h", `${height}px`);
+    root.style.setProperty("--media-h", `${Math.round(maxH)}px`);
 
-    /* 展开态每次重算尺寸后都要把位置摆回去；收起时清掉行内定位，缩略图回右上角。
-       没拖过位置就摆正中 —— 和网页里的浮层一致，眼睛不用在角落和中心之间来回找 */
     if (root.classList.contains("zoomed")) {
       if (drag) return;
       if (prefs.pos) placeMedia(prefs.pos);
@@ -118,9 +126,11 @@ export function initAlbum() {
   }
 
   function syncRange() {
-    const max = Number(range.max) || 0;
-    const value = Number(range.value) || 0;
-    range.style.setProperty("--progress", max > 0 ? `${(value / max) * 100}%` : "0%");
+    const max = Math.max(0, entries.length - 1);
+    const pct = max > 0 ? (index / max) * 100 : 0;
+    track.style.setProperty("--progress", `${pct.toFixed(2)}%`);
+    track.setAttribute("aria-valuemax", String(Math.max(1, entries.length)));
+    track.setAttribute("aria-valuenow", String(entries.length ? index + 1 : 0));
   }
 
   function releaseMedia() {
@@ -249,21 +259,26 @@ export function initAlbum() {
 
     if (!entries.length) {
       releaseMedia();
-      counter.textContent = "0 / 0";
-      range.max = 0;
-      range.value = 0;
+      setCounter("0 / 0");
       syncRange();
       stopCycle();
       return;
     }
 
-    /* 先从库里取到再换画面：中间不空一帧，切图不会闪白 */
+    /* 先从库里取到再换画面：中间不空一帧，切图不会闪白。
+       视频只落 STORE.view（不生成缩略图），图片优先读缩略图再退回高清/旧库 */
     const name = entries[index].name;
+    const isVideo = VIDEO_EXT.test(name);
     let blob;
     try {
-      blob = await dbGet(STORE.thumb, name);
-      /* 旧库没有 thumbs 档时退回原图，保证升级后第一眼不是空白 */
-      if (!blob) blob = await dbGet(STORE.legacy, name);
+      if (isVideo) {
+        blob = await dbGet(STORE.view, name);
+        if (!blob) blob = await dbGet(STORE.legacy, name);
+      } else {
+        blob = await dbGet(STORE.thumb, name);
+        if (!blob) blob = await dbGet(STORE.view, name);
+        if (!blob) blob = await dbGet(STORE.legacy, name);
+      }
     } catch {
       return;
     }
@@ -271,7 +286,6 @@ export function initAlbum() {
 
     /* 新图先解码，解完再换上去：直接插一个没解码的 img，第一帧是空的，
        2 秒一轮时看起来就是“照片闪了一下” */
-    const isVideo = VIDEO_EXT.test(entries[index].name);
     const prevUrl = objectUrl;
     objectUrl = "";
     const nextUrl = URL.createObjectURL(blob);
@@ -300,19 +314,11 @@ export function initAlbum() {
     if (prevUrl) URL.revokeObjectURL(prevUrl);
     objectUrl = nextUrl;
     view.append(el);
-    layout(el);
-    if (isVideo) {
-      el.addEventListener("loadedmetadata", () => layout(el), { once: true });
-    } else {
-      el.addEventListener("load", () => layout(el), { once: true });
-    }
-
-    counter.textContent = `${index + 1} / ${entries.length}`;
-    range.max = Math.max(0, entries.length - 1);
-    range.value = index;
+    layout();
+    setCounter(`${index + 1} / ${entries.length}`);
     syncRange();
-    /* 展开状态下翻页：新图也要换高清档 */
-    if (root.classList.contains("zoomed")) upgradeToView();
+    /* 展开状态下翻页：拖拽进度条期间先用缩略图保持丝滑，松手再拉高清档 */
+    if (root.classList.contains("zoomed") && !scrubbing) upgradeToView();
     startCycle();
   }
 
@@ -473,7 +479,7 @@ export function initAlbum() {
         /* 单张读不到就跳过，不让整批失败 */
       } finally {
         handled += 1;
-        counter.textContent = `导入 ${handled} / ${total}`;
+        setCounter(`导入 ${handled} / ${total}`);
       }
     };
 
@@ -597,7 +603,7 @@ export function initAlbum() {
         /* 只删这一张的原图：转换失败的留着，下次还能再试 */
         await dbWrite(STORE.legacy, (s) => s.delete(name));
         done += 1;
-        counter.textContent = `整理 ${done} / ${entries.length}`;
+        setCounter(`整理 ${done} / ${entries.length}`);
       } catch {
         /* 单张失败就跳过 */
       }
@@ -630,8 +636,9 @@ export function initAlbum() {
     let dir;
     try {
       dir = await window.showDirectoryPicker({ id: "qingya-album", mode: "read" });
-    } catch {
-      return;               // 用户取消
+    } catch (err) {
+      if (err?.name !== "AbortError") showToast("无法打开目录选择器，可直接拖入文件夹导入");
+      return;
     }
     importDir(dir);
   }
@@ -640,7 +647,7 @@ export function initAlbum() {
 
   /* 展开后的卡片尺寸。宽度有 .2s 过渡，过渡期间 offsetWidth 还停在缩略图大小，
      拿它算位置会把图摆偏或让拖动范围缩水 —— 所以用 layout 写进变量里的目标值。
-     BAR_ROW 是进度条那一行的高度，和 style.css 里 #media-range 的 height 对齐。 */
+     BAR_ROW 是进度条那一行的高度，和 style.css 里 #media-bar 的 height 对齐。 */
   function panelSize() {
     const w = parseFloat(root.style.getPropertyValue("--media-w"));
     const h = parseFloat(root.style.getPropertyValue("--media-h"));
@@ -700,6 +707,9 @@ export function initAlbum() {
     if (!root.classList.contains("zoomed")) return;
     clearTimeout(leaveTimer);
     armed = false;
+    scrubbing = false;
+    track.classList.remove("scrubbing");
+    tip?.classList.remove("on");
     /* 记住鼠标此刻在哪：缩略图随后可能正好挪回它底下，那一次重入要挡掉，
        否则会「展开 → 挪走 → 收起 → 又展开」来回抖 */
     repressAt = { x: enterPos.x, y: enterPos.y };
@@ -718,6 +728,9 @@ export function initAlbum() {
      也避免像「点一下」这样手抖 1px 就把图挪走。 */
   view.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || !root.classList.contains("zoomed")) return;
+    /* 视频底部原生控制条留给播放/暂停/进度/静音，不当作拖动或单击收起 */
+    const media = currentMedia();
+    if (media?.tagName === "VIDEO" && event.clientY >= media.getBoundingClientRect().bottom - 56) return;
     const rect = root.getBoundingClientRect();
     armed = true;          // 都上手拖了，肯定已经看到
     /* 可移动范围在按下时定死：拖动中每帧读 offsetWidth 会反复触发布局 */
@@ -763,14 +776,12 @@ export function initAlbum() {
     stopCycle();            // 鼠标一靠近就停，免得刚要看清就被切走
     if (!entries.length) return;
     const el = currentMedia();
-    layout(el);
+    layout();
     if (el?.tagName === "VIDEO") el.controls = true;
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => {
       root.classList.add("zoomed");
-      /* 展开后必须重算一次：尺寸和「拖过的位置」都靠 layout 落到位。
-         图片来源时只会在 load 里算，图早就加载完了，不会再来一次。 */
-      layout(currentMedia());
+      layout();
       /* 位置就在鼠标下（默认右下），才算「已经看到了」，移开就收；
          拖到别处时不算，等鼠标自己移过去 */
       armed = coversMouse();
@@ -797,9 +808,8 @@ export function initAlbum() {
     clearTimeout(hoverTimer);
     /* 鼠标真的离开了：重入的屏蔽作废，下次悬停照常展开 */
     repressAt = null;
-    /* 只有拖动过程中不收起：手拽着图跑时鼠标离开原位置是正常的。
-       松手后立刻恢复「移开就收」 */
-    if (drag) return;
+    /* 拖动大图或拖拽进度条期间不收起；松手后立刻恢复「移开就收」 */
+    if (drag || scrubbing) return;
     const el = currentMedia();
     if (el?.tagName === "VIDEO") el.controls = false;
     if (armed) { collapse(); return; }
@@ -829,7 +839,66 @@ export function initAlbum() {
     ingest(items);
   });
 
-  range.addEventListener("input", (event) => jump(Number(event.target.value)));
+  /* 自定义大热区进度条交互：全高可点可拖、悬停浮出页码、松手补高清、滚轮与左右键微调 */
+  function scrubAt(clientX) {
+    const rect = track.getBoundingClientRect();
+    const ratio = rect.width > 0 ? Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)) : 0;
+    const max = Math.max(0, entries.length - 1);
+    return { target: Math.round(ratio * max), pct: ratio * 100 };
+  }
+
+  function showScrubTip(clientX) {
+    if (!tip || !entries.length) return;
+    const { target, pct } = scrubAt(clientX);
+    tip.textContent = `${target + 1} / ${entries.length}`;
+    tip.style.setProperty("--tip-x", `${pct.toFixed(1)}%`);
+    tip.classList.add("on");
+  }
+
+  track.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !entries.length) return;
+    event.stopPropagation();
+    scrubbing = true;
+    armed = true;
+    track.classList.add("scrubbing");
+    track.setPointerCapture(event.pointerId);
+    showScrubTip(event.clientX);
+    jump(scrubAt(event.clientX).target);
+  });
+
+  track.addEventListener("pointermove", (event) => {
+    if (!entries.length) return;
+    showScrubTip(event.clientX);
+    if (!scrubbing) return;
+    jump(scrubAt(event.clientX).target);
+  });
+
+  const endScrub = (event) => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    track.classList.remove("scrubbing");
+    if (!event) tip?.classList.remove("on");
+    if (root.classList.contains("zoomed")) upgradeToView();
+    if (event && !insideRect(root.getBoundingClientRect(), event.clientX, event.clientY)) collapse();
+  };
+  track.addEventListener("pointerup", endScrub);
+  track.addEventListener("pointercancel", () => endScrub(null));
+  track.addEventListener("mouseleave", () => { if (!scrubbing) tip?.classList.remove("on"); });
+
+  const stepBy = (delta) => {
+    if (!entries.length) return;
+    armed = true;
+    clearTimeout(leaveTimer);
+    jump((index + delta + entries.length) % entries.length);
+  };
+  prevBtn?.addEventListener("click", (event) => { event.stopPropagation(); stepBy(-1); });
+  nextBtn?.addEventListener("click", (event) => { event.stopPropagation(); stepBy(1); });
+  bar.addEventListener("wheel", (event) => {
+    if (!entries.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    stepBy(event.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
 
   document.addEventListener("keydown", (event) => {
     if (!entries.length) return;
@@ -869,7 +938,7 @@ export function initAlbum() {
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => layout(currentMedia()), 150);
+    resizeTimer = setTimeout(() => layout(), 150);
   });
 
   window.addEventListener("pagehide", () => {
@@ -893,9 +962,10 @@ export function initAlbum() {
     index = 0;
     root.classList.remove("ready", "zoomed");
     clearPlace();
-    counter.textContent = "0 / 0";
-    range.max = 0;
-    range.value = 0;
+    scrubbing = false;
+    track.classList.remove("scrubbing");
+    tip?.classList.remove("on");
+    setCounter("0 / 0");
     syncRange();
     syncVisibility();
   });
