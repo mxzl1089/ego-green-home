@@ -1,4 +1,4 @@
-/* 青芽插件 · B站合集字幕导出页
+/* 青芽插件 · B站字幕导出页
    读取页面脚本存下的任务，选一次文件夹（默认停在桌面），按任务里的格式（TXT / SRT）写进去。
    页面底部附带可编辑的 AI 整理提示词（默认文本在 prompt.js，修改存 chrome.storage.local）。 */
 
@@ -93,23 +93,32 @@ async function loadJob() {
   const failures = Array.isArray(job?.failures) ? job.failures : [];
   if (!job || !job.collection || (!files.length && !failures.length)) {
     job = null;
-    summary.textContent = "还没有可导出的任务：先去 B 站合集视频页点右下角「导出合集字幕」，跑完会自动打开本页。";
+    summary.textContent = "还没有可导出的任务：先去 B 站视频页点右下角「导出字幕」，跑完会自动打开本页。";
     saveBtn.disabled = true;
     return;
   }
   job.files = files;
   job.failures = failures;
   const format = job.format === "srt" ? "srt" : "txt";
+  const kind = job.collection.kind || "collection";
   const cc = files.filter((file) => file.source !== "AI").length;
   const ai = files.length - cc;
   const total = job.collection.total ?? files.length;
+  const selected = job.collection.selected ?? (files.length + failures.length);
   const failed = failures.length;
-  summary.textContent = `合集《${job.collection.title}》· 共 ${total} 个视频 · 可导出 ${files.length} 个字幕${failed ? ` · ${failed} 个没拿到` : ""}`;
+  let sourceLabel = `视频《${job.collection.title}》`;
+  if (kind === "collection") sourceLabel = `合集《${job.collection.title}》· 共 ${total} 个视频`;
+  else if (kind === "pages") sourceLabel = `视频《${job.collection.title}》· 共 ${total} 个分P`;
+  const parts = [sourceLabel];
+  if (selected !== total) parts.push(`已选 ${selected}`);
+  parts.push(`可导出 ${files.length} 个字幕`);
+  if (failed) parts.push(`${failed} 个没拿到`);
+  summary.textContent = parts.join(" · ");
   badge.textContent = files.length
     ? `${FORMAT_TEXT[format]} · CC ${cc} · AI ${ai}`
     : `${FORMAT_TEXT[format]} · 无可导出`;
   meta.textContent = job.createdAt ? `生成于 ${formatTime(job.createdAt)}` : "";
-  foot.textContent = `点保存后在系统弹窗里选中「桌面」，脚本会自动建一个合集同名子文件夹，字幕按「序号_标题.${format}」写进去；选过一次后，同一个文件夹下次打开会停在上次的位置。`;
+  foot.textContent = `点保存后在系统弹窗里选中「桌面」，脚本会自动建一个以合集名（或视频标题）命名的子文件夹，字幕按「序号_标题.${format}」写进去（只有一个视频时直接用标题命名）；选过一次后，同一个文件夹下次打开会停在上次的位置。`;
   saveBtn.disabled = !files.length;
   renderReport();
 }

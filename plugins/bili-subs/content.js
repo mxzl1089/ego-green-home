@@ -1,11 +1,12 @@
-/* 青芽插件 · B站合集字幕（页面脚本）
+/* 青芽插件 · B站字幕导出（页面脚本）
    只在 https://www.bilibili.com/video/* 注入，与主页其它模块零耦合。
-   流程：识别当前视频所属合集 → 逐个视频查字幕（优先 UP 主/社区原文字幕 CC，
+   流程：识别当前视频可导出的目标（合集 → 整个合集；多 P → 每个分 P；普通视频 → 它自己）
+        → 面板里勾选 / 全选要导出的条目 → 逐个查字幕（优先 UP 主/社区原文字幕 CC，
         没有则用 AI 原声识别轨，不取翻译轨、不翻译）→ 按所选格式（TXT 默认 / SRT）
         存成任务 → 通知后台打开导出页（导出页负责选文件夹并写盘）。
 
    接口来自 ScriptCat 脚本「Bilibili CC字幕工具」v0.5.48 的成熟做法：
-     x/web-interface/view → ugc_season 合集结构
+     x/web-interface/view → ugc_season 合集结构 / pages 分 P / 单视频信息
      x/player/wbi/v2?cid=&aid= → data.subtitle.subtitles[]（-404 时退回 x/v2/dm/view）
      subtitle_url → JSON { body: [{ from, to, content }] } */
 
@@ -21,8 +22,8 @@
 
   const { DEFAULT_FORMAT, normalizeFormat, encode } = globalThis.QingyaFormats || {};
   if (typeof encode !== "function") return;
-  const { pickTrack, readCollection, sanitizeName, describeCode, isAiTrack } = globalThis.QingyaBiliSubsCore || {};
-  if (typeof pickTrack !== "function") return;
+  const { pickTrack, readTargets, sanitizeName, describeCode, isAiTrack } = globalThis.QingyaBiliSubsCore || {};
+  if (typeof pickTrack !== "function" || typeof readTargets !== "function") return;
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const FORMAT_TEXT = { txt: "TXT", srt: "SRT" };
@@ -32,7 +33,8 @@
     format: DEFAULT_FORMAT,
     bvid: "",
     ready: false,
-    collection: null,
+    source: null,        // { kind, title, folder, episodes: [{ aid, bvid, cid, title }] }
+    selected: new Set(), // 选中的 episodes 下标
     error: "",
     running: false,
     done: 0,
@@ -147,12 +149,29 @@
     }
   }
 
+  function selectedEntries() {
+    const source = state.source;
+    if (!source) return [];
+    return source.episodes
+      .map((ep, index) => ({ ep, index }))
+      .filter(({ index }) => state.selected.has(index));
+  }
+
+  function fileNameFor(ep, index, totalEpisodes, format) {
+    const base = totalEpisodes === 1
+      ? sanitizeName(ep.title)
+      : `${String(index + 1).padStart(2, "0")}_${sanitizeName(ep.title)}`;
+    return `${base}.${format}`;
+  }
+
   async function exportCollection() {
-    if (state.running || !state.collection?.episodes?.length) return;
-    const collection = state.collection;
+    if (state.running) return;
+    const source = state.source;
+    const chosen = selectedEntries();
+    if (!source || !chosen.length) return;
     const format = normalizeFormat(state.format);
     Object.assign(state, {
-      running: true, done: 0, total: collection.episodes.length,
+      running: true, done: 0, total: chosen.length,
       current: "", results: [], error: "", jobReady: false,
     });
     render();
@@ -169,14 +188,14 @@
 
     const files = [];
     const failures = [];
-    let index = 0;
-    for (const ep of collection.episodes) {
-      index += 1;
+    let done = 0;
+    for (const { ep, index } of chosen) {
+      done += 1;
       state.current = ep.title;
       render();
       try {
         const sub = await subtitleFor(ep, format);
-        const name = `${String(index).padStart(2, "0")}_${sanitizeName(ep.title)}.${format}`;
+        const name = fileNameFor(ep, index, source.episodes.length, format);
         files.push({ name, content: sub.content, source: sub.ai ? "AI" : "CC", lanDoc: sub.lanDoc, title: ep.title });
         state.results.push({ ok: true, title: ep.title, note: `${FORMAT_TEXT[format]} · ${sub.ai ? "AI 原声" : "原字幕"} · ${sub.lanDoc}` });
       } catch (error) {
@@ -184,9 +203,9 @@
         failures.push({ title: ep.title, reason });
         state.results.push({ ok: false, title: ep.title, note: reason });
       }
-      state.done = index;
+      state.done = done;
       render();
-      if (index < collection.episodes.length) await sleep(300);
+      if (done < chosen.length) await sleep(300);
     }
 
     if (files.length) {
@@ -195,7 +214,12 @@
           [JOB_KEY]: {
             createdAt: Date.now(),
             format,
-            collection: { title: collection.title, total: collection.episodes.length },
+            collection: {
+              title: source.folder,
+              kind: source.kind,
+              total: source.episodes.length,
+              selected: chosen.length,
+            },
             files,
             failures,
           },
@@ -218,23 +242,36 @@
   const PANEL_CSS = `
     * { box-sizing: border-box; }
     .trigger {
-      display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px;
-      border: 0; border-radius: 999px; background: #2f6b4f; color: #fff;
-      font: 500 13px/1 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
-      box-shadow: 0 6px 18px rgba(20, 60, 40, .28); cursor: pointer;
-      transition: background .18s ease;
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px 10px 13px;
+      border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px;
+      background: linear-gradient(135deg, #2f6b4f, #3c8361); color: #fff;
+      font: 600 13px/1 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+      letter-spacing: .02em; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(24, 64, 44, .26), 0 2px 4px rgba(24, 64, 44, .16);
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
     }
-    .trigger::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #9fd08a; }
-    .trigger:hover { background: #3a7c5c; }
+    .trigger:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(24, 64, 44, .3); }
+    .trigger:active { transform: translateY(0); }
+    .ico { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex: none; }
+    .trigger.busy .ico svg { display: none; }
+    .trigger.busy .ico {
+      width: 13px; height: 13px; border: 2px solid rgba(255, 255, 255, .35);
+      border-top-color: #fff; border-radius: 50%; animation: qy-spin .8s linear infinite;
+    }
+    @keyframes qy-spin { to { transform: rotate(360deg); } }
     .panel {
-      width: 328px; max-width: calc(100vw - 40px); max-height: 64vh; margin-bottom: 4px;
-      display: flex; flex-direction: column; gap: 9px;
+      width: 340px; max-width: calc(100vw - 40px); max-height: 72vh; margin-bottom: 4px;
+      display: flex; flex-direction: column; gap: 9px; overflow-y: auto; overscroll-behavior: contain;
       background: #fffef8; color: #2f3a33; border: 1px solid #d6e2c5;
       border-radius: 14px; padding: 14px 15px; font-size: 12.5px; line-height: 1.6;
       box-shadow: 0 12px 32px rgba(20, 40, 30, .22); text-align: left;
       font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
     }
     .panel[hidden] { display: none; }
+    .panel::-webkit-scrollbar, .list::-webkit-scrollbar, .log::-webkit-scrollbar { width: 6px; }
+    .panel::-webkit-scrollbar-thumb, .list::-webkit-scrollbar-thumb, .log::-webkit-scrollbar-thumb {
+      background: #cfdcc0; border-radius: 99px;
+    }
     .head { display: flex; justify-content: space-between; align-items: center; }
     .head strong { font-size: 13.5px; font-weight: 600; color: #2c4638; }
     .close {
@@ -246,7 +283,7 @@
     .error { margin: 0; color: #b3473a; }
     .error[hidden] { display: none; }
     .trigger:focus-visible, .close:focus-visible, .seg button:focus-visible,
-    .action:focus-visible, .open-page:focus-visible {
+    .action:focus-visible, .open-page:focus-visible, .toggle-all:focus-visible {
       outline: 2px solid #4f8a68; outline-offset: 2px;
     }
     .fmt {
@@ -261,13 +298,36 @@
     }
     .seg button.on { background: #fffef8; color: #315a41; box-shadow: 0 1px 3px rgba(40, 70, 45, .14); font-weight: 600; }
     .seg button:disabled { cursor: default; opacity: .6; }
+    .pick { border: 1px solid #e1ead4; border-radius: 10px; background: #f8faf3; padding: 6px 8px; }
+    .pick[hidden] { display: none; }
+    .pick-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2px 4px; color: #5c6e62; font-size: 12px;
+    }
+    .toggle-all {
+      border: 0; background: transparent; color: #2f6b4f; font-size: 12px; cursor: pointer;
+      padding: 2px 6px; border-radius: 6px; text-decoration: underline; text-underline-offset: 2px;
+    }
+    .toggle-all:hover { background: #e9f0dd; }
+    .toggle-all:disabled { opacity: .5; cursor: default; }
+    .list { max-height: 168px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+    .row {
+      display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 7px;
+      cursor: pointer; color: #33463b;
+    }
+    .row:hover { background: #eef4e3; }
+    .row input { accent-color: #2f6b4f; width: 14px; height: 14px; margin: 0; flex: none; cursor: pointer; }
+    .row input:disabled { cursor: default; }
+    .row .num { flex: none; width: 20px; color: #8aa08c; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .row .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .row input:not(:checked) ~ .name { color: #93a396; }
     .bar { height: 5px; border-radius: 99px; background: #e6eddc; overflow: hidden; }
     .bar[hidden] { display: none; }
     .bar i { display: block; height: 100%; width: 0; background: #6c9466; transition: width .2s ease; }
     .progress { margin: 0; color: #5c6e62; font-size: 12px; overflow-wrap: anywhere; }
     .progress[hidden] { display: none; }
     .log {
-      list-style: none; margin: 0; padding: 0; max-height: 200px; overflow-y: auto;
+      list-style: none; margin: 0; padding: 0; max-height: 150px; overflow-y: auto;
       display: flex; flex-direction: column; gap: 4px;
     }
     .log:empty { display: none; }
@@ -280,9 +340,9 @@
     .actions[hidden] { display: none; }
     .action {
       flex: 1; padding: 8px 12px; border-radius: 9px; border: 1px solid #6c9466;
-      background: #dce9c9; color: #375540; font-size: 13px; cursor: pointer;
+      background: #dce9c9; color: #375540; font: inherit; font-size: 13px; cursor: pointer;
     }
-    .action:hover { background: #d2e3bc; }
+    .action:hover:not(:disabled) { background: #d2e3bc; }
     .action:disabled { opacity: .55; cursor: default; }
     .open-page {
       padding: 8px 12px; border-radius: 9px; border: 1px solid #cfe0bd;
@@ -303,8 +363,8 @@
     sheet.replaceSync(PANEL_CSS);
     shadow.adoptedStyleSheets = [sheet];
     shadow.innerHTML = `
-      <section class="panel" role="dialog" aria-label="B站合集字幕导出" hidden>
-        <div class="head"><strong>B站合集字幕</strong><button class="close" type="button" aria-label="关闭">×</button></div>
+      <section class="panel" role="dialog" aria-label="B站字幕导出" hidden>
+        <div class="head"><strong>B站字幕导出</strong><button class="close" type="button" aria-label="关闭">×</button></div>
         <p class="info"></p>
         <p class="error" hidden></p>
         <div class="fmt">
@@ -314,22 +374,42 @@
             <button type="button" data-fmt="srt" class="fmt-btn">SRT 字幕</button>
           </span>
         </div>
+        <div class="pick" hidden>
+          <div class="pick-head">
+            <span class="count"></span>
+            <button class="toggle-all" type="button">全选</button>
+          </div>
+          <div class="list" role="group" aria-label="选择要导出的视频"></div>
+        </div>
         <div class="bar" hidden><i></i></div>
         <p class="progress" hidden></p>
         <ul class="log"></ul>
         <div class="actions" hidden>
-          <button class="action" type="button">开始导出</button>
+          <button class="action" type="button">导出所选</button>
           <button class="open-page" type="button" hidden>打开导出页</button>
         </div>
       </section>
-      <button class="trigger" type="button" aria-expanded="false">导出合集字幕</button>`;
+      <button class="trigger" type="button" aria-expanded="false">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5.5" width="18" height="13" rx="3"></rect>
+            <path d="M7 11h5.5M7 14.5h10"></path>
+          </svg>
+        </span>
+        <span class="label">导出字幕</span>
+      </button>`;
     (document.body || document.documentElement).append(host);
 
     ui.trigger = shadow.querySelector(".trigger");
+    ui.triggerLabel = shadow.querySelector(".trigger .label");
     ui.panel = shadow.querySelector(".panel");
     ui.info = shadow.querySelector(".info");
     ui.error = shadow.querySelector(".error");
     ui.fmtButtons = [...shadow.querySelectorAll(".fmt-btn")];
+    ui.pick = shadow.querySelector(".pick");
+    ui.count = shadow.querySelector(".count");
+    ui.toggleAll = shadow.querySelector(".toggle-all");
+    ui.list = shadow.querySelector(".list");
     ui.bar = shadow.querySelector(".bar");
     ui.barFill = shadow.querySelector(".bar i");
     ui.progress = shadow.querySelector(".progress");
@@ -356,9 +436,24 @@
     for (const button of ui.fmtButtons) {
       button.addEventListener("click", () => { void setFormat(button.dataset.fmt); });
     }
+    ui.list.addEventListener("change", (event) => {
+      const box = event.target?.closest?.('input[type="checkbox"]');
+      if (!box || !state.source) return;
+      const index = Number(box.dataset.index);
+      if (box.checked) state.selected.add(index);
+      else state.selected.delete(index);
+      render();
+    });
+    ui.toggleAll.addEventListener("click", () => {
+      if (!state.source || state.running) return;
+      const all = state.selected.size === state.source.episodes.length;
+      state.selected = new Set(all ? [] : state.source.episodes.map((_, index) => index));
+      for (const box of ui.list.querySelectorAll('input[type="checkbox"]')) box.checked = !all;
+      render();
+    });
     ui.action.addEventListener("click", () => {
-      if (state.running) return;
-      if (state.ready && state.collection) void exportCollection();
+      if (state.running || !state.source || !state.selected.size) return;
+      void exportCollection();
     });
     ui.openPage.addEventListener("click", () => openExporter());
   }
@@ -382,23 +477,46 @@
     }
   }
 
+  let listKey = "";
   let renderedLogCount = -1;
+
+  function buildList() {
+    if (!state.source) { ui.list.replaceChildren(); return; }
+    const nodes = state.source.episodes.map((ep, index) => {
+      const row = document.createElement("label");
+      row.className = "row";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.dataset.index = String(index);
+      box.checked = state.selected.has(index);
+      const num = el("span", "num", String(index + 1).padStart(2, "0"));
+      const name = el("span", "name", ep.title);
+      name.title = ep.title;
+      row.append(box, num, name);
+      return row;
+    });
+    ui.list.replaceChildren(...nodes);
+  }
 
   function render() {
     if (!host) return;
     if (!state.enabled) { host.style.display = "none"; return; }
-    /* 不在合集视频页时不占屏幕；导出中或读取失败时保留入口 */
-    const visible = state.running || Boolean(state.collection) || !state.ready || Boolean(state.error);
+    const visible = state.running || Boolean(state.source) || !state.ready || Boolean(state.error);
     if (!visible) { host.style.display = "none"; ui.panel.hidden = true; return; }
     host.style.display = "flex";
 
-    ui.trigger.textContent = state.running ? `导出中 ${state.done}/${state.total}` : "导出合集字幕";
+    ui.trigger.classList.toggle("busy", state.running);
+    ui.triggerLabel.textContent = state.running ? `导出中 ${state.done}/${state.total}` : "导出字幕";
     ui.trigger.setAttribute("aria-expanded", String(!ui.panel.hidden));
 
     let info = "";
-    if (!state.ready) info = "正在识别合集…";
-    else if (state.collection) info = `合集《${state.collection.title}》· 共 ${state.collection.episodes.length} 个视频`;
-    else info = "当前视频不在合集里（只支持视频合集，不含系列/收藏夹）";
+    if (!state.ready) info = "正在识别视频…";
+    else if (state.source) {
+      const { kind, title, episodes } = state.source;
+      if (kind === "collection") info = `合集《${title}》· 共 ${episodes.length} 个视频`;
+      else if (kind === "pages") info = `视频《${title}》· 共 ${episodes.length} 个分P`;
+      else info = `视频《${title}》`;
+    } else info = "当前页面没有可导出的视频";
     ui.info.textContent = info;
     ui.error.hidden = !state.error;
     ui.error.textContent = state.error || "";
@@ -410,12 +528,24 @@
       button.disabled = state.running;
     }
 
+    const total = state.source?.episodes.length || 0;
+    const chosen = state.source ? state.selected.size : 0;
+    ui.pick.hidden = !state.source;
+    if (state.source) {
+      const key = `${state.token}|${state.bvid}|${state.source.kind}|${state.source.title}`;
+      if (key !== listKey) { listKey = key; buildList(); }
+      ui.count.textContent = `已选 ${chosen}/${total}`;
+      ui.toggleAll.textContent = chosen === total ? "全不选" : "全选";
+      ui.toggleAll.disabled = state.running;
+      for (const box of ui.list.querySelectorAll('input[type="checkbox"]')) box.disabled = state.running;
+    }
+
     const showProgress = state.running || state.done > 0;
     ui.bar.hidden = !showProgress;
     ui.progress.hidden = !showProgress;
     if (showProgress) {
-      const total = state.total || 1;
-      ui.barFill.style.width = `${Math.min(100, Math.round((state.done / total) * 100))}%`;
+      const progressTotal = state.total || 1;
+      ui.barFill.style.width = `${Math.min(100, Math.round((state.done / progressTotal) * 100))}%`;
       if (state.running) {
         ui.progress.textContent = `正在处理 ${Math.min(state.done + 1, state.total)}/${state.total}：${state.current}`;
       } else {
@@ -435,16 +565,14 @@
       ui.log.scrollTop = ui.log.scrollHeight;
     }
 
-    const canExport = state.ready && Boolean(state.collection);
-    ui.actions.hidden = !(canExport || state.running);
-    ui.action.hidden = false;
+    ui.actions.hidden = !(state.source || state.running);
     if (state.running) {
       ui.action.disabled = true;
       ui.action.textContent = `导出中…（${FORMAT_TEXT[state.format]}）`;
       ui.openPage.hidden = true;
     } else {
-      ui.action.disabled = !canExport;
-      ui.action.textContent = state.jobReady ? "重新导出" : "开始导出";
+      ui.action.disabled = !(state.source && chosen > 0);
+      ui.action.textContent = chosen > 0 ? `导出所选（${chosen}）` : "请先勾选视频";
       ui.openPage.hidden = !state.jobReady;
     }
   }
@@ -461,16 +589,18 @@
     }
   }
 
-  async function syncJobReady(collection, token) {
-    if (!collection) { state.jobReady = false; return; }
+  async function syncJobReady(source, token) {
+    if (!source) { state.jobReady = false; return; }
     let ready = false;
     try {
       const data = await chrome.storage.local.get(JOB_KEY);
       const job = data?.[JOB_KEY];
       const format = job?.format === "srt" ? "srt" : "txt";
+      const kind = job?.collection?.kind || "collection";
       ready = Boolean(
-        job && job.collection?.title === collection.title
-        && job.collection?.total === collection.episodes.length
+        job && job.collection?.title === source.folder
+        && kind === source.kind
+        && job.collection?.total === source.episodes.length
         && format === state.format
         && Array.isArray(job.files) && job.files.length
       );
@@ -505,16 +635,19 @@
     state.token += 1;
     const token = state.token;
     Object.assign(state, {
-      bvid, ready: false, collection: null, error: "",
+      bvid, ready: false, source: null, selected: new Set(), error: "",
       results: [], jobReady: false, done: 0, total: 0, current: "",
     });
+    listKey = "";
     render();
     if (!bvid) { state.ready = true; render(); return; }
     try {
       const video = await loadVideo(bvid);
       if (token !== state.token) return;
-      state.collection = readCollection(video);
-      await syncJobReady(state.collection, token);
+      const source = readTargets(video);
+      state.source = source;
+      if (source) state.selected = new Set(source.episodes.map((_, index) => index));
+      await syncJobReady(source, token);
       if (token !== state.token) return;
       state.ready = true;
     } catch (error) {

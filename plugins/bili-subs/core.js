@@ -1,4 +1,4 @@
-/* 青芽插件 · B站合集字幕（纯逻辑，不碰 DOM / 网络 / chrome API）
+/* 青芽插件 · B站字幕导出（纯逻辑，不碰 DOM / 网络 / chrome API）
    独立出来是为了能脱离浏览器单测；content.js 通过 globalThis.QingyaBiliSubsCore 取用。 */
 (function (global) {
   "use strict";
@@ -93,6 +93,42 @@
     return { id: season.id, title: season.title || "B站合集", episodes };
   }
 
+  /* 视频页可导出的目标：
+     - 属于合集 → 整个合集的所有分集（kind: collection）
+     - 多 P 视频 → 每个分 P（kind: pages）
+     - 普通单视频 → 只有当前这一个（kind: video）
+     返回 { kind, title, folder, episodes }，episodes 形如 [{ aid, bvid, cid, title }] */
+  function readTargets(video) {
+    const collection = readCollection(video);
+    if (collection) {
+      return { kind: "collection", title: collection.title, folder: collection.title, episodes: collection.episodes };
+    }
+    if (!video || (!video.bvid && !video.aid)) return null;
+    const title = String(video.title || "").trim() || String(video.bvid || video.aid || "视频");
+    const aid = Number(video.aid) || 0;
+    const bvid = String(video.bvid || "");
+    const pages = Array.isArray(video.pages) ? video.pages.filter((page) => page && page.cid) : [];
+    if (pages.length > 1) {
+      return {
+        kind: "pages",
+        title,
+        folder: title,
+        episodes: pages.map((page, i) => {
+          const num = page.page ?? i + 1;
+          const part = String(page.part || "").trim();
+          return { aid, bvid, cid: Number(page.cid) || 0, title: part ? `P${num} ${part}` : `P${num}` };
+        }),
+      };
+    }
+    const cid = Number(video.cid) || Number(pages[0]?.cid) || 0;
+    return {
+      kind: "video",
+      title,
+      folder: title,
+      episodes: [{ aid, bvid, cid, title }],
+    };
+  }
+
   function sanitizeName(text) {
     return String(text || "")
       .replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ")
@@ -101,5 +137,5 @@
       .slice(0, 60) || "未命名";
   }
 
-  global.QingyaBiliSubsCore = { describeCode, isAiTrack, pickTrack, readCollection, sanitizeName };
+  global.QingyaBiliSubsCore = { describeCode, isAiTrack, pickTrack, readCollection, readTargets, sanitizeName };
 })(typeof globalThis !== "undefined" ? globalThis : window);
