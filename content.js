@@ -12,7 +12,10 @@
   const REV_KEY = "greenHomeAlbumRev";
   /* 当前第几张：主页手动翻页时写，这里跟着跳 */
   const INDEX_KEY = "greenHomeAlbumIndex";
-  const DEFAULTS = { enabled: true, autoplay: true, interval: 2000, cycleZoomed: false, scale: 1, opacity: 1 };
+  const DEFAULTS = {
+    enabled: true, autoplay: true, interval: 2000, cycleZoomed: false, scale: 1, opacity: 1,
+    opacityKeys: { down: "Alt+[", up: "Alt+]" }   // 和 ALBUM_DEFAULT 一致，改一处要改两处
+  };
   /* 视频不进注入层：一整段视频要 base64 传给每个标签页，
      几 MB 就能让页面卡一下，几十 MB 直接把标签页拖死。网页里只看图。 */
   const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
@@ -28,6 +31,21 @@
   /* 和主页同一档：每按一下 10%，最低 10% */
   const OPACITY_STEP = 0.1;
   const OPACITY_MIN = 0.1;
+
+  /* 和 js/keys.js 同一份实现：注入层不能 import，只能复述。
+     把 keydown 压成 "Alt+]" 这种串，跟存的键位整串比 */
+  const MODIFIERS = new Set(["Control", "Alt", "Shift", "Meta"]);
+
+  function keyName(event) {
+    if (MODIFIERS.has(event.key)) return "";
+    const parts = [];
+    if (event.ctrlKey) parts.push("Ctrl");
+    if (event.altKey) parts.push("Alt");
+    if (event.shiftKey) parts.push("Shift");
+    if (event.metaKey) parts.push("Meta");
+    parts.push(event.key);
+    return parts.join("+");
+  }
 
   let names = [];
   let index = 0;
@@ -424,13 +442,18 @@
       close();
       return;
     }
-    if (!expanded || event.altKey || event.ctrlKey || event.metaKey) return;
-    /* 大图出来了才接管方括号：平时不抢站点自己的按键 */
-    if (event.key === "[" || event.key === "]") {
+    if (!expanded) return;
+    /* 键位跟主页共用一份设置，所以整串比而不是认死方括号。
+       默认带 Alt —— 裸 [ ] 会被站点和播放器吃掉 */
+    const keys = prefs.opacityKeys || DEFAULTS.opacityKeys;
+    const name = keyName(event);
+    if (name && (name === keys.up || name === keys.down)) {
       event.preventDefault();
-      setOpacity(event.key === "]" ? OPACITY_STEP : -OPACITY_STEP);
+      setOpacity(name === keys.up ? OPACITY_STEP : -OPACITY_STEP);
       return;
     }
+    /* 翻页键不接修饰键：站点和浏览器的组合键各有含义，别抢 */
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
       index = (index + 1) % names.length;

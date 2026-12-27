@@ -130,3 +130,19 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   return false;
 });
+
+/* ---- 插件打开自己的扩展页 ----
+   插件页面脚本（如 B 站字幕导出）发来 { type: "plugin:open-tab", url: "plugins/..." } 时新开标签页。
+   只放行 plugins/ 目录下的本地文件，避免被当成任意跳转口。 */
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type !== "plugin:open-tab") return false;
+  const rel = typeof msg.url === "string" ? msg.url : "";
+  if (!rel.startsWith("plugins/") || rel.includes("..")) {
+    sendResponse({ ok: false });
+    return false;
+  }
+  chrome.tabs.create({ url: chrome.runtime.getURL(rel) })
+    .then(() => sendResponse({ ok: true }))
+    .catch(() => sendResponse({ ok: false }));
+  return true;
+});

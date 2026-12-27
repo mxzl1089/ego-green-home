@@ -1,0 +1,68 @@
+/* 青芽插件公共样式
+   上半部分：青芽主页里的插件面板（用主页主题变量，跟界面一起换肤）。
+   下半部分：插件自己的独立页面（export.html），不依赖主页样式，自带给色。 */
+
+.plugin-panel { width: min(480px, calc(100% - 32px)); }
+.plugin-body { display: flex; flex-direction: column; gap: 14px; }
+.plugin-text { margin: 0; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+.plugin-list { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.9; color: var(--muted); }
+.plugin-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 12px;
+  background: var(--tint); font-size: 13px; color: var(--ink-2);
+}
+.plugin-toggle {
+  border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+  border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer;
+}
+.plugin-toggle.on { border-color: var(--green); background: var(--accent); color: var(--on-accent); }
+.plugin-secondary {
+  align-self: flex-start; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink-2); border-radius: 9px; padding: 8px 14px; font-size: 12.5px; cursor: pointer;
+}
+.plugin-secondary:hover { background: var(--tint); }
+
+/* ---- 独立页面（B站字幕导出页） ---- */
+body.plugin-page {
+  margin: 0; min-height: 100vh; padding: 40px 20px; box-sizing: border-box;
+  display: flex; justify-content: center; align-items: flex-start;
+  background: #f2f6e9; color: #34463b;
+  font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  font-size: 14px; line-height: 1.7;
+}
+.plugin-card {
+  width: min(680px, 100%); background: #fffef8; border: 1px solid #d6e2c5;
+  border-radius: 18px; padding: 26px 28px; box-sizing: border-box;
+  box-shadow: 0 10px 30px rgba(40, 70, 45, .10);
+}
+.plugin-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.plugin-card h1 { margin: 0; font-size: 20px; font-weight: 600; color: #2f4a3b; }
+.plugin-badge {
+  font-size: 12px; padding: 3px 10px; border-radius: 999px;
+  background: #eaf2dc; color: #4f6b52; white-space: nowrap;
+}
+.plugin-badge:empty { display: none; }
+.plugin-note { margin: 0; font-size: 13px; color: #5f7365; }
+.plugin-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 18px 0 10px; }
+.plugin-primary {
+  border: 1px solid #5f8a5b; background: #dce9c9; color: #375540;
+  border-radius: 10px; padding: 10px 20px; font-size: 14px; cursor: pointer;
+}
+.plugin-primary:hover { background: #cfdfb8; }
+.plugin-primary:disabled { opacity: .55; cursor: default; }
+.plugin-progress { height: 6px; border-radius: 999px; background: #e4ecda; overflow: hidden; }
+.plugin-progress i { display: block; height: 100%; width: 0; background: #7da56f; transition: width .2s ease; }
+.plugin-report { margin-top: 18px; max-height: 46vh; overflow-y: auto; border-top: 1px solid #e6eedb; padding-top: 10px; }
+.plugin-report:empty { display: none; }
+.plugin-report h2 { font-size: 12px; font-weight: 600; color: #6b8169; letter-spacing: .08em; margin: 12px 0 6px; }
+.plugin-report h2:first-child { margin-top: 0; }
+.plugin-report ul { list-style: none; margin: 0; padding: 0; }
+.plugin-report li {
+  display: flex; gap: 10px; justify-content: space-between;
+  padding: 5px 0; border-bottom: 1px dashed #edf3e4; font-size: 12.5px;
+}
+.plugin-report li:last-child { border-bottom: 0; }
+.plugin-report li span { overflow-wrap: anywhere; color: #3b5044; }
+.plugin-report li em { flex: none; font-style: normal; color: #7d917f; white-space: nowrap; }
+.plugin-report li.bad em { color: #b3473a; }
+.plugin-foot { margin: 17px 0 0; font-size: 12px; line-height: 1.8; color: #86988a; }

@@ -596,11 +596,14 @@ html[data-theme="dusk"] .sun[data-body="moon"] .moon-star { opacity: .9; fill: #
 
 /* 展开态：窗口尺寸由 JS 按媒体比例算好（--media-w / --media-h），
    不再固定 86vw×88vh —— 那样 16:9 视频四周全是空白。
-   位置也由 JS 用行内 left/top 决定：没拖过就摆正中，拖过就按存下的比例复原。
-   这里的 right/bottom 只是 JS 还没跑起来时的兜底。 */
+   位置**只认 JS 的行内 left/top**：没拖过就摆正中，拖过就按存下的比例复原。
+   JS 会在加 .zoomed 的同一帧里调 layout() 落位，早于首次绘制，不会看到跳。 */
 .media-mini.zoomed {
   width: var(--media-w, 96vw);
-  top: auto; bottom: 10px; right: 10px;
+  /* 别在这里写 top/bottom/right/left。原来有一组 `top:auto; bottom:10px; right:10px`
+     当兜底，和 JS 抢同一组属性：它平时被行内样式盖住，看似无害，
+     但改 CSS 的人会以为它生效。已注释掉，位置的事交给 JS 一处决定。 */
+  /* top: auto; bottom: 10px; right: 10px; */
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -946,6 +949,15 @@ kbd { font-family: inherit; font-size: 11px; white-space: nowrap; background: va
 .album-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--green); cursor: pointer; }
 .album-row input[type="checkbox"] { margin-left: auto; width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
 .album-note { margin-left: auto; font-size: 11px; color: var(--muted-2); text-align: right; }
+/* 调透明度的两个键：点一下进入录制，再按想要的组合就存下来 */
+.album-row > .album-keys { margin-left: auto; display: flex; gap: 6px; }
+.album-key {
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+  color: var(--ink); padding: 3px 9px; font: inherit; font-size: 12px; line-height: 1.6;
+  cursor: pointer; white-space: nowrap; transition: border-color .15s ease, color .15s ease;
+}
+.album-key:hover { border-color: var(--green); }
+.album-key.on { border-color: var(--green); color: var(--green); }
 select { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 6px 10px; }
 #editor { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
 #editor label { font-size: 12px; color: var(--muted); }

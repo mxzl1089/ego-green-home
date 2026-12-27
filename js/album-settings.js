@@ -8,6 +8,7 @@
 
 import { $ } from "./dom.js";
 import { ALBUM_DEFAULT, STORAGE_KEYS } from "./config.js";
+import { keyName } from "./keys.js";
 import { read, write } from "./store.js";
 import { albumUsage } from "./album-db.js";
 
@@ -44,6 +45,8 @@ export async function initAlbumSettings() {
   /* 100 = 原始大小（136×92），往左缩到 20（约 27×18），往右放大到 300（三倍）。存的是倍数，这里只换刻度 */
   const size = Math.min(300, Math.max(20, Math.round(prefs.scale * 100)));
   const alpha = Math.round(prefs.opacity * 100);
+  /* 老存档里没有 opacityKeys，缺哪半补哪半 */
+  const keys = { ...ALBUM_DEFAULT.opacityKeys, ...prefs.opacityKeys };
 
   box.innerHTML = `
     <label class="album-row">
@@ -70,6 +73,13 @@ export async function initAlbumSettings() {
       <span>整体透明度 <b id="album-opacity-value">${alpha}%</b></span>
       <input id="album-opacity" type="range" min="0" max="100" step="5" value="${alpha}">
     </label>
+    <div class="album-row">
+      <span>调透明度按键</span>
+      <span class="album-keys">
+        <button type="button" class="album-key" data-opacity-key="down" title="按一下改成别的键">${keys.down}</button>
+        <button type="button" class="album-key" data-opacity-key="up" title="按一下改成别的键">${keys.up}</button>
+      </span>
+    </div>
     <div class="album-row">
       <span>占用 <b id="album-size">…</b></span>
       <small class="album-note">导入点右下角「相册」，清空点左下角</small>
@@ -115,4 +125,52 @@ export async function initAlbumSettings() {
     $("#album-opacity-value").textContent = `${opacity.value}%`;
     save({ opacity: Number(opacity.value) / 100 });
   });
+
+  /* 键位录制：点一下按钮，再按任意组合就存下来（Esc 取消）。
+     监听挂在捕获阶段并 stopPropagation —— 否则这一次按键会先被相册自己的
+     「调透明度」逻辑吃掉，改键的同时还顺手改了一档透明度。
+     键名归一在 js/keys.js，和两侧的匹配逻辑同一口径。 */
+  let capturing = "";
+  const keyButtons = box.querySelectorAll(".album-key");
+
+  function paintKeys() {
+    for (const btn of keyButtons) {
+      const which = btn.dataset.opacityKey;
+      btn.textContent = capturing === which ? "按一个键…" : keys[which];
+      btn.classList.toggle("on", capturing === which);
+    }
+  }
+
+  box.addEventListener("click", (event) => {
+    const btn = event.target.closest(".album-key");
+    if (!btn) return;
+    capturing = btn.dataset.opacityKey;
+    paintKeys();
+  });
+
+  /* 点到别处就退出录制：否则「录着录着去点了别的地方」之后，
+     下一次按键会被当成新键位吃掉，还会顺手 preventDefault 掉 */
+  document.addEventListener("click", (event) => {
+    if (!capturing || event.target.closest?.(".album-key")) return;
+    capturing = "";
+    paintKeys();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!capturing) return;
+    /* 这一次按键只用来录键位，不往下传：既不改透明度，也不触发按钮本身 */
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      capturing = "";
+      paintKeys();
+      return;
+    }
+    const name = keyName(event);
+    if (!name) return;            // 只按了修饰键，还在等真正的那个键
+    keys[capturing] = name;
+    save({ opacityKeys: { ...keys } });
+    capturing = "";
+    paintKeys();
+  }, true);
 }

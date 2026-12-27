@@ -1,0 +1,406 @@
+/* 青芽插件 · B站合集字幕（页面脚本）
+   只在 https://www.bilibili.com/video/* 注入，与主页其它模块零耦合。
+   流程：识别当前视频所属合集 → 逐个视频查字幕（优先 UP 主/社区原文字幕 CC，
+        没有则用 AI 原声识别轨，不取翻译轨、不翻译）→ SRT 存成任务 →
+        通知后台打开导出页（导出页负责选文件夹并写盘）。
+
+   接口来自 ScriptCat 脚本「Bilibili CC字幕工具」v0.5.48 的成熟做法：
+     x/web-interface/view → ugc_season 合集结构
+     x/player/wbi/v2?cid=&aid= → data.subtitle.subtitles[]（-404 时退回 x/v2/dm/view）
+     subtitle_url → JSON { body: [{ from, to, content }] } */
+
+(() => {
+  if (globalThis.__qingyaBiliSubsLoaded) return;
+  globalThis.__qingyaBiliSubsLoaded = true;
+
+  const ID = "bili-subs";
+  const STORE_KEY = "greenHomePlugins";
+  const JOB_KEY = "biliSubsJob";
+  const API = "https://api.bilibili.com";
+  const EXPORTER = "plugins/bili-subs/export.html";
+  const { encodeToSRT } = globalThis.QingyaSrt || {};
+  if (typeof encodeToSRT !== "function") return;
+  const { pickTrack, readCollection, sanitizeName, describeCode, isAiTrack } = globalThis.QingyaBiliSubsCore || {};
+  if (typeof pickTrack !== "function") return;
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const state = {
+    enabled: false,
+    bvid: "",
+    ready: false,
+    collection: null,
+    error: "",
+    running: false,
+    done: 0,
+    total: 0,
+    current: "",
+    results: [],
+    jobReady: false,
+    token: 0,
+  };
+
+  let host = null;
+  const ui = {};
+
+  /* ---------- 小工具 ---------- */
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function bvidFromLocation() {
+    const match = location.pathname.match(/\/video\/(BV[0-9A-Za-z]+)/);
+    return match ? match[1] : "";
+  }
+
+  async function apiJson(url) {
+    const response = await fetch(url, { credentials: "include" });
+    if (!response.ok) throw new Error(`网络请求失败（${response.status}）`);
+    return response.json();
+  }
+
+  /* ---------- B 站接口 ---------- */
+
+  async function loadVideo(bvid) {
+    const ret = await apiJson(`${API}/x/web-interface/view?${new URLSearchParams({ bvid })}`);
+    if (ret.code !== 0 || !ret.data) throw new Error(describeCode(ret));
+    return ret.data;
+  }
+
+  async function listTracks(ep) {
+    const query = new URLSearchParams();
+    if (ep.aid) query.set("aid", String(ep.aid));
+    if (ep.bvid) query.set("bvid", ep.bvid);
+    query.set("cid", String(ep.cid));
+    const ret = await apiJson(`${API}/x/player/wbi/v2?${query}`);
+    if (ret.code === -404) {
+      /* 旧视频退回 App 字幕配置接口（原脚本同款兜底） */
+      const fb = await apiJson(`${API}/x/v2/dm/view?aid=${ep.aid}&oid=${ep.cid}&type=1`);
+      if (fb.code !== 0) throw new Error(describeCode(fb));
+      return fb.data?.subtitle?.subtitles || [];
+    }
+    if (ret.code !== 0) throw new Error(describeCode(ret));
+    return ret.data?.subtitle?.subtitles || [];
+  }
+
+  async function subtitleFor(ep) {
+    let { aid, cid, bvid } = ep;
+    if (!aid || !cid) {
+      const info = await loadVideo(bvid);
+      aid = aid || info.aid;
+      cid = cid || info.cid;
+    }
+    if (!aid || !cid) throw new Error("缺少 aid/cid，无法查询");
+    const queryEp = { aid, bvid, cid };
+    let lastError = "没有可用字幕";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const tracks = await listTracks(queryEp);
+      if (!tracks.length) throw new Error("无字幕");
+      const { track } = pickTrack(tracks, ep.title);
+      if (!track) throw new Error("只有翻译字幕，已跳过");
+      const raw = String(track.subtitle_url);
+      const url = raw.startsWith("//") ? `https:${raw}` : raw;
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`字幕正文请求失败（${response.status}）`);
+        const data = await response.json();
+        const body = (Array.isArray(data?.body) ? data.body : [])
+          .filter((item) => item && typeof item.content === "string" && item.content.trim());
+        if (!body.length) throw new Error("字幕正文为空");
+        return {
+          srt: encodeToSRT(body),
+          ai: isAiTrack(track),
+          lanDoc: track.lan_doc || track.lan || "未知语言",
+        };
+      } catch (error) {
+        lastError = error?.message || String(error);
+        if (attempt === 0) await sleep(800); // subtitle_url 可能过期，重取一次轨道列表再试
+      }
+    }
+    throw new Error(lastError);
+  }
+
+  /* ---------- 批量导出 ---------- */
+
+  function openExporter() {
+    try {
+      chrome.runtime.sendMessage({ type: "plugin:open-tab", url: EXPORTER }, (response) => {
+        if (chrome.runtime.lastError || !response?.ok) {
+          state.error = "导出页打开失败，可到青芽主页的插件菜单里重新打开";
+          render();
+        }
+      });
+    } catch (error) {
+      state.error = `导出页打开失败：${error?.message || error}`;
+      render();
+    }
+  }
+
+  async function exportCollection() {
+    if (state.running || !state.collection?.episodes?.length) return;
+    Object.assign(state, {
+      running: true, done: 0, total: state.collection.episodes.length,
+      current: "", results: [], error: "", jobReady: false,
+    });
+    render();
+
+    try {
+      const nav = await apiJson(`${API}/x/web-interface/nav`);
+      if (!nav?.data?.isLogin) throw new Error("B 站未登录：字幕接口需要登录态，请先登录");
+    } catch (error) {
+      state.running = false;
+      state.error = error?.message || String(error);
+      render();
+      return;
+    }
+
+    const files = [];
+    const failures = [];
+    let index = 0;
+    for (const ep of state.collection.episodes) {
+      index += 1;
+      state.current = ep.title;
+      render();
+      try {
+        const sub = await subtitleFor(ep);
+        const name = `${String(index).padStart(2, "0")}_${sanitizeName(ep.title)}.srt`;
+        files.push({ name, content: sub.srt, source: sub.ai ? "AI" : "CC", lanDoc: sub.lanDoc, title: ep.title });
+        state.results.push({ ok: true, title: ep.title, note: `${sub.ai ? "AI 原声" : "原字幕"} · ${sub.lanDoc}` });
+      } catch (error) {
+        const reason = error?.message || String(error);
+        failures.push({ title: ep.title, reason });
+        state.results.push({ ok: false, title: ep.title, note: reason });
+      }
+      state.done = index;
+      render();
+      if (index < state.collection.episodes.length) await sleep(300);
+    }
+
+    if (files.length) {
+      try {
+        await chrome.storage.local.set({
+          [JOB_KEY]: {
+            createdAt: Date.now(),
+            collection: { title: state.collection.title, total: state.collection.episodes.length },
+            files,
+            failures,
+          },
+        });
+        state.jobReady = true;
+      } catch (error) {
+        state.error = `任务保存失败：${error?.message || error}`;
+      }
+    } else {
+      state.error = "没有拿到任何字幕";
+    }
+    state.running = false;
+    state.current = "";
+    render();
+    if (state.jobReady) openExporter();
+  }
+
+  /* ---------- 页面上的悬浮层（Shadow DOM 隔离，不污染 B 站样式） ---------- */
+
+  const PANEL_CSS = `
+    * { box-sizing: border-box; }
+    .trigger {
+      display: inline-flex; align-items: center; padding: 9px 15px;
+      border: 0; border-radius: 999px; background: #2f6b4f; color: #fff;
+      font: 500 13px/1 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+      box-shadow: 0 6px 18px rgba(20, 60, 40, .28); cursor: pointer;
+    }
+    .trigger:hover { background: #3a7c5c; }
+    .trigger:disabled { opacity: .75; cursor: default; }
+    .panel {
+      width: 320px; max-height: 62vh; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+      background: #fffef8; color: #2f3a33; border: 1px solid #d6e2c5;
+      border-radius: 14px; padding: 14px; font-size: 12.5px; line-height: 1.6;
+      box-shadow: 0 12px 32px rgba(20, 40, 30, .22); text-align: left;
+      font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    }
+    .panel[hidden] { display: none; }
+    .head { display: flex; justify-content: space-between; align-items: center; }
+    .head strong { font-size: 13.5px; font-weight: 600; color: #2c4638; }
+    .close {
+      border: 0; background: #eef2e6; width: 24px; height: 24px; border-radius: 50%;
+      cursor: pointer; color: #5a6f60; font-size: 16px; line-height: 1;
+    }
+    .info { margin: 0; color: #5c6e62; }
+    .info.err { color: #b3473a; }
+    .bar { height: 5px; border-radius: 99px; background: #e6eddc; overflow: hidden; }
+    .bar[hidden] { display: none; }
+    .bar i { display: block; height: 100%; width: 0; background: #6c9466; transition: width .2s ease; }
+    .progress { margin: 0; color: #5c6e62; font-size: 12px; overflow-wrap: anywhere; }
+    .progress[hidden] { display: none; }
+    .log {
+      list-style: none; margin: 0; padding: 0; max-height: 200px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .log:empty { display: none; }
+    .log li { display: flex; flex-direction: column; padding: 4px 0; border-bottom: 1px dashed #e4ebd8; }
+    .log li:last-child { border-bottom: 0; }
+    .log li span { color: #33463b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .log li em { font-style: normal; font-size: 11.5px; color: #7b8d80; }
+    .log li.bad em { color: #b3473a; }
+    .action {
+      margin-top: 2px; padding: 8px 12px; border-radius: 9px; border: 1px solid #6c9466;
+      background: #dce9c9; color: #375540; font-size: 13px; cursor: pointer;
+    }
+    .action:disabled { opacity: .55; cursor: default; }
+    .action[hidden] { display: none; }
+  `;
+
+  function ensureUi() {
+    if (host) return;
+    host = document.createElement("div");
+    host.id = "qingya-bili-subs";
+    host.style.cssText = "all: initial; position: fixed; right: 20px; bottom: 20px; z-index: 2147483647; display: none; flex-direction: column; align-items: flex-end; gap: 8px;";
+    const shadow = host.attachShadow({ mode: "open" });
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(PANEL_CSS);
+    shadow.adoptedStyleSheets = [sheet];
+    shadow.innerHTML = `
+      <section class="panel" hidden>
+        <div class="head"><strong>B站合集字幕</strong><button class="close" type="button" aria-label="关闭">×</button></div>
+        <p class="info"></p>
+        <div class="bar" hidden><i></i></div>
+        <p class="progress" hidden></p>
+        <ul class="log"></ul>
+        <button class="action" type="button" hidden>开始导出</button>
+      </section>
+      <button class="trigger" type="button">导出合集字幕</button>`;
+    (document.body || document.documentElement).append(host);
+
+    ui.trigger = shadow.querySelector(".trigger");
+    ui.panel = shadow.querySelector(".panel");
+    ui.info = shadow.querySelector(".info");
+    ui.bar = shadow.querySelector(".bar");
+    ui.barFill = shadow.querySelector(".bar i");
+    ui.progress = shadow.querySelector(".progress");
+    ui.log = shadow.querySelector(".log");
+    ui.action = shadow.querySelector(".action");
+
+    ui.trigger.addEventListener("click", () => {
+      ui.panel.hidden = !ui.panel.hidden;
+      render();
+    });
+    shadow.querySelector(".close").addEventListener("click", () => { ui.panel.hidden = true; });
+    ui.action.addEventListener("click", () => {
+      if (state.running) return;
+      if (state.jobReady) { openExporter(); return; }
+      if (state.ready && state.collection) void exportCollection();
+    });
+  }
+
+  function render() {
+    if (!host) return;
+    if (!state.enabled) { host.style.display = "none"; return; }
+    host.style.display = "flex";
+
+    ui.trigger.textContent = state.running ? `导出中 ${state.done}/${state.total}` : "导出合集字幕";
+    ui.trigger.disabled = state.running;
+
+    let info = "";
+    let infoError = false;
+    if (!state.ready) info = "正在识别合集…";
+    else if (state.error) { info = state.error; infoError = true; }
+    else if (state.collection) info = `合集《${state.collection.title}》· 共 ${state.collection.episodes.length} 个视频`;
+    else info = "当前视频不在合集里（只支持视频合集，不含系列/收藏夹）";
+    ui.info.textContent = info;
+    ui.info.classList.toggle("err", infoError);
+
+    const showProgress = state.running || state.done > 0;
+    ui.bar.hidden = !showProgress;
+    ui.progress.hidden = !showProgress;
+    if (showProgress) {
+      const total = state.total || 1;
+      ui.barFill.style.width = `${Math.min(100, Math.round((state.done / total) * 100))}%`;
+      if (state.running) {
+        ui.progress.textContent = `正在处理 ${Math.min(state.done + 1, state.total)}/${state.total}：${state.current}`;
+      } else {
+        const ok = state.results.filter((item) => item.ok).length;
+        ui.progress.textContent = `完成：成功 ${ok}，失败 ${state.results.length - ok}`;
+      }
+    }
+
+    ui.log.replaceChildren();
+    for (const item of state.results) {
+      const li = el("li", item.ok ? "" : "bad");
+      li.append(el("span", "", item.title), el("em", "", item.note));
+      ui.log.append(li);
+    }
+
+    if (state.running) {
+      ui.action.hidden = false; ui.action.disabled = true; ui.action.textContent = "导出中…";
+    } else if (state.jobReady) {
+      ui.action.hidden = false; ui.action.disabled = false; ui.action.textContent = "打开导出页";
+    } else if (state.ready && state.collection) {
+      ui.action.hidden = false; ui.action.disabled = false; ui.action.textContent = "开始导出";
+    } else {
+      ui.action.hidden = true;
+    }
+  }
+
+  /* ---------- 生命周期 ---------- */
+
+  async function readEnabled() {
+    try {
+      const data = await chrome.storage.local.get(STORE_KEY);
+      const entry = data?.[STORE_KEY]?.[ID];
+      return entry ? entry.enabled !== false : true;
+    } catch {
+      return true;
+    }
+  }
+
+  async function refresh() {
+    const enabled = await readEnabled();
+    state.enabled = enabled;
+    if (!enabled) { render(); return; }
+    ensureUi();
+    if (state.running) { render(); return; }
+
+    const bvid = bvidFromLocation();
+    if (bvid && bvid === state.bvid && state.ready) { render(); return; }
+
+    state.token += 1;
+    const token = state.token;
+    Object.assign(state, {
+      bvid, ready: false, collection: null, error: "",
+      results: [], jobReady: false, done: 0, total: 0, current: "",
+    });
+    render();
+    if (!bvid) { state.ready = true; render(); return; }
+    try {
+      const video = await loadVideo(bvid);
+      if (token !== state.token) return;
+      state.collection = readCollection(video);
+      state.ready = true;
+    } catch (error) {
+      if (token !== state.token) return;
+      state.error = `读取视频信息失败：${error?.message || error}`;
+      state.ready = true;
+    }
+    render();
+  }
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes[STORE_KEY]) return;
+    void refresh();
+  });
+
+  /* B 站切集不一定整页刷新：轮询 URL 变化 */
+  let lastHref = location.href;
+  setInterval(() => {
+    if (location.href === lastHref) return;
+    lastHref = location.href;
+    void refresh();
+  }, 1000);
+
+  void refresh();
+})();

@@ -5,6 +5,7 @@
 
 import { $ } from "./dom.js";
 import { ALBUM, ALBUM_DEFAULT, MEDIA_EXT, STORAGE_KEYS, VIDEO_EXT } from "./config.js";
+import { keyName } from "./keys.js";
 import { loadAlbumPrefs, syncAlbumOpacity } from "./album-settings.js";
 import { MANIFEST_KEY, STORE, dbGet, dbWrite, markAlbumChanged } from "./album-db.js";
 import { write } from "./store.js";
@@ -526,6 +527,56 @@ export function initAlbum() {
     return ingest(items);
   }
 
+  /* 浏览器没有「一次选多个文件夹」的对话框：webkitdirectory 会忽略 multiple，
+     showDirectoryPicker 也只给一个句柄。拖放是唯一能一次带进多份目录的入口，
+     顺便还能把散落的单张图片一起拖进来。
+     键名和目录导入保持一致（文件夹/文件名），重复拖同一个文件夹仍然自动跳过。 */
+  function droppedItems(dataTransfer) {
+    const roots = [];
+    for (const item of dataTransfer.items) {
+      const entry = item.webkitGetAsEntry?.();
+      if (entry) roots.push(entry);
+    }
+    const items = [];
+    const readBatch = (reader) => new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+    const walk = async (entry, prefix) => {
+      if (entry.isFile) {
+        const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+        if (MEDIA_EXT.test(file.name)) items.push({ key: `${prefix}${file.name}`, getFile: async () => file });
+        return;
+      }
+      const reader = entry.createReader();
+      for (;;) {
+        /* readEntries 一次最多给 100 条，必须读到返回空数组才算读完 */
+        const batch = await readBatch(reader);
+        if (!batch.length) break;
+        /* 目录把名字垫进前缀，文件留着前缀等自己那一层再拼，别拼两遍 */
+        for (const child of batch) await walk(child, child.isFile ? prefix : `${prefix}${child.name}/`);
+      }
+    };
+    return (async () => {
+      for (const root of roots) await walk(root, root.isFile ? "" : `${root.name}/`);
+      items.sort((a, b) => a.key.localeCompare(b.key, "zh-CN", { numeric: true }));
+      return items;
+    })();
+  }
+
+  document.addEventListener("dragover", (event) => {
+    /* 只在拖文件时接管，别把页面里拖链接、拖文字的行为弄坏 */
+    if (!event.dataTransfer?.types?.includes("Files")) return;
+    event.preventDefault();            // 不拦的话浏览器会直接把图当网页打开
+    event.dataTransfer.dropEffect = "copy";
+  });
+
+  document.addEventListener("drop", (event) => {
+    if (!event.dataTransfer?.items?.length) return;
+    event.preventDefault();
+    /* webkitGetAsEntry 必须在这个回调里同步取：事件一结束，items 就失效了 */
+    droppedItems(event.dataTransfer).then((items) => {
+      if (items.length) ingest(items);
+    });
+  });
+
   /* 旧库（v2）只有原图，升级后第一次打开时补出两档再删原图，
      不然用户得重新选一次文件夹。只在 thumbs 为空时跑。 */
   async function migrateLegacy() {
@@ -781,7 +832,7 @@ export function initAlbum() {
   range.addEventListener("input", (event) => jump(Number(event.target.value)));
 
   document.addEventListener("keydown", (event) => {
-    if (!entries.length || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!entries.length) return;
     /* Esc：放大后想马上收回去，不用把鼠标甩到屏幕边缘 */
     if (event.key === "Escape") {
       collapse();
@@ -789,13 +840,18 @@ export function initAlbum() {
     }
     /* 不再要求鼠标悬停在相册上：缩略图只有 136×92，很难一直压着按方向键 */
     if (isTyping(event.target)) return;
-    /* `[` 淡一档、`]` 浓一档。只在大图展开时接管：平时把方括号还给浏览器和站点，
-       冲突面小；透明度的日常调整本来也是看着大图调的 */
-    if (root.classList.contains("zoomed") && (event.key === "[" || event.key === "]")) {
+    /* 调透明度的那两个键可以自定义，所以整串比而不是认死方括号。
+       只在大图展开时接管：平时把这个键还给浏览器和站点，冲突面小；
+       透明度的日常调整本来也是看着大图调的 */
+    const keys = prefs.opacityKeys || ALBUM_DEFAULT.opacityKeys;
+    const name = keyName(event);
+    if (root.classList.contains("zoomed") && name && (name === keys.up || name === keys.down)) {
       event.preventDefault();
-      setOpacity(prefs.opacity + (event.key === "]" ? OPACITY_STEP : -OPACITY_STEP));
+      setOpacity(prefs.opacity + (name === keys.up ? OPACITY_STEP : -OPACITY_STEP));
       return;
     }
+    /* 翻页键不接修饰键：Ctrl+←/Alt+← 在浏览器和站点里另有含义，别抢 */
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (NEXT_KEYS.has(event.key)) {
       event.preventDefault();
       jump(index + 1);
