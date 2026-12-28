@@ -13,3 +13,8 @@ export function nextZenMode(current) {
   const idx = ZEN_MODES.indexOf(mode);
   return ZEN_MODES[(idx + 1) % ZEN_MODES.length];
 }
+
+/* 极简/纯享都要连同浏览器全屏一起进入；只有完整主页不占用全屏 */
+export function zenUsesFullscreen(mode) {
+  return normalizeZenMode(mode) !== "";
+}

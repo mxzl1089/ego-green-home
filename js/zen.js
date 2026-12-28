@@ -1,19 +1,31 @@
 /* 极简观赏模式（三态原地切换）：
    完整主页 → 极简模式（方案 A 现代时钟 + 极淡日期 + 通透搜索框）→ 纯享壁纸（连时钟与搜索一并隐去）→ 完整主页。
-   - Esc：任意观赏态一键回到完整主页（不与弹窗、相册展开态冲突）；
+   - 点击小眼睛进入极简/纯享时同时请求页面全屏（Fullscreen API），浏览器控件全部隐藏；
+   - Esc：任意观赏态一键回到完整主页（不与弹窗、相册展开态冲突），浏览器退出全屏时极简状态同步复位；
    - / 键：纯享壁纸下直接按 / 立刻切回极简并聚焦搜索框；
    - 状态同步写入 localStorage（首屏零闪烁）与 chrome.storage.local（跨标签页同步）。 */
 
 import { $ } from "./dom.js";
-import { nextZenMode, normalizeZenMode } from "./zen-mode.js";
+import { nextZenMode, normalizeZenMode, zenUsesFullscreen } from "./zen-mode.js";
 
 const ZEN_KEY = "greenHomeZen";
 
 const MODE_META = {
-  "": { label: "进入极简模式", title: "极简模式（时钟 + 搜索，再点进入纯享）" },
+  "": { label: "进入极简模式", title: "全屏极简模式（时钟 + 搜索，再点进入纯享）" },
   zen: { label: "进入纯享壁纸模式", title: "当前：极简模式（再点隐藏时钟与搜索，Esc 退出）" },
   pure: { label: "恢复完整主页", title: "当前：纯享壁纸（再点或按 Esc 恢复主页，按 / 搜索）" },
 };
+
+/* 页面级全屏：只有请求全屏的按钮才会触发，无用户手势时静默失败即可 */
+function enterFullscreen() {
+  if (document.fullscreenElement) return;
+  document.documentElement.requestFullscreen?.().catch?.(() => {});
+}
+
+function exitFullscreen() {
+  if (!document.fullscreenElement) return;
+  document.exitFullscreen?.().catch?.(() => {});
+}
 
 function readLocal() {
   try {
@@ -71,7 +83,16 @@ export function initZen() {
   }).catch(() => {});
 
   button.addEventListener("click", () => {
-    apply(nextZenMode(current), true);
+    const next = nextZenMode(current);
+    apply(next, true);
+    if (zenUsesFullscreen(next)) enterFullscreen();
+    else exitFullscreen();
+  });
+
+  /* 浏览器自己退出了全屏（Esc / F11 / 切系统全屏）：极简状态跟着复位，
+     保证「小眼睛亮着 = 正在全屏观赏」永远一致 */
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && zenUsesFullscreen(current)) apply("", true);
   });
 
   document.addEventListener("keydown", (event) => {
@@ -81,6 +102,7 @@ export function initZen() {
     if (event.key === "Escape") {
       if ($("#media-mini")?.classList.contains("zoomed")) return;
       apply("", true);
+      exitFullscreen();
       return;
     }
 
