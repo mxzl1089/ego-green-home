@@ -564,14 +564,23 @@
     <section id="links" class="link-groups" aria-label="常用网站"></section>
   </main>
 
-  <!-- 右下角操作坞：三个常用入口并排在外，最右那颗「自定义 ego」留给以后扩展 -->
+  <!-- 右下角操作坞：四颗独立轻雾胶囊，统一 1.5px 细线图标 -->
   <nav class="dock" aria-label="页面操作">
-    <button id="shortcuts-button" class="dock-pill" type="button">快捷键</button>
-    <button id="media-pick" class="dock-pill" type="button">相册</button>
-    <button id="settings-button" class="dock-pill" type="button">自定义</button>
+    <button id="shortcuts-button" class="dock-pill" type="button">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3.8" width="12.4" height="8.4" rx="2"/><path d="M4.6 6.8h.8M7.6 6.8h.8M10.6 6.8h.8M5.4 9.6h5.2"/></svg>
+      <span>快捷键</span>
+    </button>
+    <button id="media-pick" class="dock-pill" type="button">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="2.8" width="11.6" height="10.4" rx="2"/><circle cx="6" cy="6.2" r="1"/><path d="m2.8 11.4 3.2-3 2.5 2.3 2.1-1.9 2.6 2.6"/></svg>
+      <span>相册</span>
+    </button>
+    <button id="settings-button" class="dock-pill" type="button">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 5.2h11.2M2.4 10.8h11.2"/><circle cx="6" cy="5.2" r="1.6"/><circle cx="10.4" cy="10.8" r="1.6"/></svg>
+      <span>设置</span>
+    </button>
     <button id="dock-pill" class="dock-pill" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dock-menu">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 13.2 4 10.2l6.4-6.4a1.5 1.5 0 0 1 2.1 0l.5.5a1.5 1.5 0 0 1 0 2.1L6.6 12.8l-3.4.4Z"/><path d="m9.4 5 2.4 2.4"/></svg>
-      <span>自定义 ego</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 9.5 6.5 13.8 8 9.5 9.5 8 13.8 6.5 9.5 2.2 8 6.5 6.5 8 2.2Z"/></svg>
+      <span>插件</span>
     </button>
     <div id="dock-menu" class="dock-menu" role="menu" hidden>
       <p class="dock-menu-note">这里留给以后的功能</p>
@@ -610,21 +619,23 @@
       <div><span>切换 Space</span><kbd>Alt + S</kbd></div>
       <div><span>网页区域截图</span><kbd>Win + Shift + S</kbd></div>
 
-      <h3>青芽相册</h3>
+      <h3>青芽相册与极简壁纸</h3>
       <div><span>上一张／下一张</span><span><kbd>←</kbd> / <kbd>→</kbd></span></div>
-      <div><span>收起大图</span><kbd>Esc</kbd></div>
+      <div><span>收起大图／退出极简与全屏纯享</span><kbd>Esc</kbd></div>
       <div><span>大图放大／移动／复位</span><span>滚轮 · 按住拖动 · 双击</span></div>
+      <div><span>纯享模式下唤起搜索框</span><kbd>/</kbd></div>
+      <div><span>动态壁纸静音／上下段／暂停</span><span><kbd>M</kbd> / <kbd>N</kbd> <kbd>B</kbd> / <kbd>P</kbd></span></div>
     </div>
     <p class="hint">FlowMouse：右键画 →← 恢复标签，↓→ 关闭标签。浏览器内部页面不支持手势。</p>
   </dialog>
 
   <div class="dock-left">
     <button id="clear-button" class="dock-pill dock-pill--tiny" type="button" title="按设置里的配置一键清除，并关闭其它标签页；右键打开浏览器完整清除页">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6.5 5V3.6h3V5M4.6 5l.6 8h5.6l.6-8M7 7.4v3.2M9 7.4v3.2"/></svg>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 2.4 6.4 6.6M4.4 6.6h5.6l2.4 5.8a1 1 0 0 1-.9 1.4H3.6a1 1 0 0 1-.9-1.4l1.7-5.8ZM5.8 13.8l.6-3.2M9.2 13.8l-.6-3.2"/></svg>
       <span>清除数据</span>
     </button>
-    <button id="album-clear-button" class="dock-pill dock-pill--tiny" type="button" title="清空相册与动态壁纸导入的媒体，不动浏览记录和设置">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 4.4h10.8M6.6 4.4V3.2h2.8v1.2M3.8 4.4l.7 8.4h7l.7-8.4M6.4 6.8v4M9.6 6.8v4"/></svg>
+    <button id="album-clear-button" class="dock-pill dock-pill--tiny" type="button" title="一键清空相册（可在「设置 → 数据清理」决定是否同时清空动态壁纸）">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="2.8" width="11.6" height="10.4" rx="2"/><path d="m2.4 13.6 11.2-11.2M7.6 10.6l1.4-1.4 2.4 2.4"/></svg>
       <span>清空相册</span>
     </button>
   </div>
@@ -688,6 +699,35 @@
           <div id="theme-picker" class="theme-picker"></div>
           <p id="theme-hint" class="hint settings-inline-hint" role="status"></p>
         </div>
+
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span>配置备份</span>
+            <small>覆盖全部 9 项设置（含快捷入口、主题、插件与提示词），不含图片与视频</small>
+          </div>
+          <div class="backup-actions">
+            <button id="backup-export" type="button" class="secondary-button">导出文件</button>
+            <button id="backup-import" type="button" class="secondary-button">导入文件</button>
+            <button id="backup-copy" type="button" class="secondary-button">复制 JSON</button>
+            <button id="backup-paste" type="button" class="secondary-button">粘贴导入</button>
+            <button id="backup-undo" type="button" class="secondary-button backup-undo" hidden>撤销上次导入</button>
+            <input id="backup-import-input" type="file" accept="application/json,.json" hidden>
+          </div>
+          <div id="backup-paste-box" class="backup-paste-box" hidden>
+            <textarea id="backup-paste-text" rows="4" spellcheck="false" placeholder="粘贴青芽导出的 JSON 配置文本…"></textarea>
+            <div class="backup-inline-actions">
+              <button id="backup-paste-parse" type="button" class="primary-button backup-mini-btn">解析并预览</button>
+              <button id="backup-paste-cancel" type="button" class="secondary-button backup-mini-btn">取消</button>
+            </div>
+          </div>
+          <div id="backup-preview" class="backup-preview" hidden>
+            <p id="backup-preview-text"></p>
+            <div class="backup-inline-actions">
+              <button id="backup-confirm" type="button" class="primary-button backup-mini-btn">确认恢复</button>
+              <button id="backup-cancel" type="button" class="secondary-button backup-mini-btn">取消</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="settings-pane" role="tabpanel" data-pane="album" hidden>
@@ -704,7 +744,7 @@
         <div class="settings-card">
           <div class="settings-card-head">
             <span>快捷入口分组</span>
-            <small>每行一条，名称与网址用竖线 | 分隔，改完点右下角保存</small>
+            <small>组名可直接修改；每行一条用 | 分隔，可省 https://，空分组自动隐藏</small>
           </div>
           <div id="editor"></div>
         </div>
@@ -718,7 +758,12 @@
           </div>
           <div id="clear-range" class="seg clear-range" role="group" aria-label="时间范围"></div>
           <div id="clear-options" class="clear-options"></div>
-          <p class="hint settings-inline-hint">「网站设置」「托管应用数据」扩展无权清理；右键左下角胶囊可打开浏览器自带清除页。清除后不可撤销；勾选相册将整库清空（含动态壁纸）并顺手关闭同窗口其它标签页。</p>
+          <label class="clear-sub-option">
+            <input id="clear-album-wallpaper" type="checkbox">
+            <span>清空相册时同时清空动态壁纸</span>
+            <small>关闭则点左下角「清空相册」时保留动态壁纸</small>
+          </label>
+          <p class="hint settings-inline-hint">「网站设置」「托管应用数据」扩展无权清理；右键左下角「清除数据」可打开浏览器自带清除页。清除后不可撤销；勾选相册或壁纸将整库清空，执行一键清除时会顺手关闭同窗口其它标签页。</p>
         </div>
       </section>
     </div>

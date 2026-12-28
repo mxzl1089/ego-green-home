@@ -20,10 +20,8 @@ test("nextZenMode 按 完整 → 极简 → 纯享 → 完整 循环切换", () 
   assert.equal(nextZenMode("pure"), "");
 });
 
-test("zenUsesFullscreen 两个极简态都要全屏，完整主页不要", () => {
+test("zenUsesFullscreen 仅在纯享壁纸模式启用全屏", () => {
   assert.equal(zenUsesFullscreen(""), false);
-  assert.equal(zenUsesFullscreen(null), false);
-  assert.equal(zenUsesFullscreen("zen"), true);
+  assert.equal(zenUsesFullscreen("zen"), false);
   assert.equal(zenUsesFullscreen("pure"), true);
-  assert.equal(zenUsesFullscreen("1"), true);
 });

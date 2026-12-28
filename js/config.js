@@ -126,7 +126,8 @@ export const CLEAR_TYPES = [
   { id: "formData", label: "自动填充表单数据", note: "搜索框里以前的输入", apiKeys: ["formData"], count: null, defaultOn: true },
   /* 不走 browsingData：这是扩展自己的 IndexedDB，由 clear.js 调 clearAlbum() 处理。
      不受上面的时间范围影响 —— 相册没有"时间"概念，勾了就是全清。 */
-  { id: "album", label: "相册照片", note: "缩略图和大图，清后要重新导入", apiKeys: [], count: null, defaultOn: false, local: "album" }
+  { id: "album", label: "相册照片", note: "缩略图和大图，清后要重新导入", apiKeys: [], count: null, defaultOn: false, local: "album" },
+  { id: "wallpaper", label: "动态壁纸", note: "导入的背景视频，清空后恢复青芽花园", apiKeys: [], count: null, defaultOn: false, local: "wallpaper" }
 ];
 
 /* 天体走的航段。位置按**屏幕**给，原因有两个：

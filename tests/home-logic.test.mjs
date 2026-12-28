@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveTarget, validUrl } from "../js/links.js";
+import {
+  normalizeGroupTitle,
+  normalizeLinkUrl,
+  parseLinksText,
+  resolveTarget,
+  validUrl,
+} from "../js/links.js";
 import { isDaylight, resolveThemeFor } from "../js/theme.js";
 import { normalizeClearPrefs } from "../js/clear.js";
 import { keyName } from "../js/keys.js";
@@ -30,6 +36,45 @@ test("validUrl 只放行 http/https 协议", () => {
   assert.equal(validUrl("not a url"), null);
 });
 
+test("normalizeLinkUrl 支持裸域名与本地地址补全并拒绝不安全协议", () => {
+  assert.equal(normalizeLinkUrl("github.com"), "https://github.com/");
+  assert.equal(normalizeLinkUrl("  scholar.google.com/schhp?hl=zh-CN  "), "https://scholar.google.com/schhp?hl=zh-CN");
+  assert.equal(normalizeLinkUrl("localhost:3000/dev"), "http://localhost:3000/dev");
+  assert.equal(normalizeLinkUrl("127.0.0.1:5173"), "http://127.0.0.1:5173/");
+  assert.equal(normalizeLinkUrl("https://example.com/a?x=1|2"), "https://example.com/a?x=1|2");
+
+  assert.equal(normalizeLinkUrl("javascript:alert(1)"), null);
+  assert.equal(normalizeLinkUrl("data:text/html,hi"), null);
+  assert.equal(normalizeLinkUrl("ftp://example.com"), null);
+  assert.equal(normalizeLinkUrl("file:///etc/passwd"), null);
+  assert.equal(normalizeLinkUrl("2024.10"), null);
+  assert.equal(normalizeLinkUrl("   "), null);
+});
+
+test("parseLinksText 兼容中文全角竖线、裸域名与含竖线查询参数", () => {
+  const parsed = parseLinksText(
+    "GitHub | github.com\r\n\n  谷歌学术 ｜ https://scholar.google.com/?q=a|b  \n本地 | localhost:8080\n",
+    "工具资料"
+  );
+  assert.deepEqual(parsed, [
+    { name: "GitHub", url: "https://github.com/" },
+    { name: "谷歌学术", url: "https://scholar.google.com/?q=a|b" },
+    { name: "本地", url: "http://localhost:8080/" },
+  ]);
+
+  assert.deepEqual(parseLinksText("   \n  ", "空组"), []);
+  assert.throws(() => parseLinksText("坏行没有分隔符", "测试组"), /测试组/);
+  assert.throws(() => parseLinksText("危险 | javascript:alert(1)", "测试组"), /测试组/);
+  assert.throws(() => parseLinksText(" | https://example.com", "测试组"), /测试组/);
+});
+
+test("normalizeGroupTitle 裁剪超长组名并在空值时回退", () => {
+  assert.equal(normalizeGroupTitle("  我的常用  ", "默认"), "我的常用");
+  assert.equal(normalizeGroupTitle("   ", "AI 助手"), "AI 助手");
+  assert.equal(normalizeGroupTitle("", ""), "未命名");
+  assert.equal(normalizeGroupTitle("一二三四五六七八九十一二三四五六七八九十超长", "默认").length, 20);
+});
+
 test("theme 按钟点判定白天/夜晚与手动回退", () => {
   assert.equal(isDaylight(6), false);
   assert.equal(isDaylight(7), true);
@@ -52,16 +97,21 @@ test("normalizeClearPrefs 归一时间范围与勾选配置并保留显式 false
   assert.equal(def.types.history, true);
   assert.equal(def.types.cookies, false);
   assert.equal(def.types.album, false);
+  assert.equal(def.types.wallpaper, false);
+  assert.equal(def.albumClearsWallpaper, false);
 
   const custom = normalizeClearPrefs({
     hours: "0.25",
-    types: { history: false, cookies: true },
+    types: { history: false, cookies: true, wallpaper: true },
+    albumClearsWallpaper: true,
   });
   assert.equal(custom.hours, 0.25);
   assert.equal(custom.types.history, false);
   assert.equal(custom.types.cookies, true);
   assert.equal(custom.types.downloads, true);
   assert.equal(custom.types.album, false);
+  assert.equal(custom.types.wallpaper, true);
+  assert.equal(custom.albumClearsWallpaper, true);
 
   const badHours = normalizeClearPrefs({ hours: 999, types: {} });
   assert.equal(badHours.hours, 24);

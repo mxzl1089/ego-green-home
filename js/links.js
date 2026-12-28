@@ -5,7 +5,11 @@ import { ENGINES, STORAGE_KEYS, cloneDefaults } from "./config.js";
 import { read, write } from "./store.js";
 
 let state = { engine: "bing", groups: cloneDefaults() };
+let resizeBound = false;
 
+const SCHEME_RE = /^https?:\/\//i;
+const LOCAL_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?([/?#]\S*)?$/i;
+const DOMAIN_RE = /^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?([/?#]\S*)?$/i;
 
 export function validUrl(value) {
   try {
@@ -16,12 +20,63 @@ export function validUrl(value) {
   }
 }
 
+/* 快捷入口网址宽容归一：
+   - 已有 http/https 直接校验；
+   - 其他协议（javascript:/data:/ftp: 等）一律拒绝；
+   - localhost / 127.0.0.1 / [::1] 补 http://；
+   - 裸域名（如 github.com/xxx）补 https://。 */
+export function normalizeLinkUrl(raw) {
+  const text = String(raw ?? "").trim();
+  if (!text) return null;
+  if (SCHEME_RE.test(text)) return validUrl(text);
+  if (LOCAL_RE.test(text)) return validUrl(`http://${text}`);
+  if (DOMAIN_RE.test(text)) return validUrl(`https://${text}`);
+  return null;
+}
+
+export function normalizeGroupTitle(raw, fallback = "未命名") {
+  const text = String(raw ?? "").trim().slice(0, 20);
+  return text || String(fallback || "未命名").trim().slice(0, 20) || "未命名";
+}
+
+/* 解析设置框中的多行快捷入口：兼容英文 | 与中文全角 ｜，只按首个分隔符拆分，
+   避免网址查询参数里带竖线时被截断。 */
+export function parseLinksText(text, groupTitle = "分组") {
+  return String(text ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const sep = line.search(/[|｜]/);
+      if (sep < 0) throw new Error(`“${groupTitle}”中有无效行：${line}`);
+      const name = line.slice(0, sep).trim();
+      const url = normalizeLinkUrl(line.slice(sep + 1));
+      if (!name || !url) throw new Error(`“${groupTitle}”中有无效行：${line}`);
+      return { name: name.slice(0, 20), url };
+    });
+}
+
+function syncOverflowHint(el) {
+  if (!el) return;
+  const hasMore = el.scrollHeight - el.clientHeight - el.scrollTop > 4;
+  el.classList.toggle("has-more", hasMore);
+}
+
+function syncAllOverflowHints() {
+  $$("#links .group-links").forEach(syncOverflowHint);
+}
+
 function renderLinks() {
   const container = $("#links");
   if (!container) return;
+
+  const visibleGroups = state.groups.filter((group) => group.links.length > 0);
+  container.hidden = visibleGroups.length === 0;
+  container.dataset.count = String(visibleGroups.length);
+
   const fragment = document.createDocumentFragment();
 
-  state.groups.forEach((group) => {
+  visibleGroups.forEach((group) => {
     const section = document.createElement("section");
     section.className = "group";
 
@@ -51,11 +106,21 @@ function renderLinks() {
       links.append(anchor);
     });
 
+    links.addEventListener("scroll", () => syncOverflowHint(links), { passive: true });
+
     section.append(title, links);
     fragment.append(section);
   });
 
   container.replaceChildren(fragment);
+
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(syncAllOverflowHints);
+  }
+  if (!resizeBound && typeof window !== "undefined") {
+    resizeBound = true;
+    window.addEventListener("resize", syncAllOverflowHints, { passive: true });
+  }
 }
 
 export function renderEditor() {
@@ -67,16 +132,28 @@ export function renderEditor() {
   const fragment = document.createDocumentFragment();
 
   state.groups.forEach((group, index) => {
-    const label = document.createElement("label");
-    label.textContent = group.title;
+    const field = document.createElement("div");
+    field.className = "editor-group";
+
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.className = "editor-group-title";
+    titleInput.dataset.group = String(index);
+    titleInput.value = group.title;
+    titleInput.maxLength = 20;
+    titleInput.placeholder = "分组名称";
+    titleInput.setAttribute("aria-label", `第 ${index + 1} 组名称`);
 
     const textarea = document.createElement("textarea");
-    textarea.dataset.group = index;
+    textarea.dataset.group = String(index);
     textarea.value = group.links.map((link) => `${link.name} | ${link.url}`).join("\n");
+    textarea.placeholder = "名称 | 网址（清空则自动隐藏该分组）";
+    textarea.wrap = "off";
     textarea.spellcheck = false;
+    textarea.setAttribute("aria-label", `${group.title} 网址列表`);
 
-    label.append(textarea);
-    fragment.append(label);
+    field.append(titleInput, textarea);
+    fragment.append(field);
   });
 
   editor.replaceChildren(fragment);
@@ -90,7 +167,7 @@ function normalize(saved, fallback) {
   return {
     engine: Object.hasOwn(ENGINES, saved.engine) ? saved.engine : fallback.engine,
     groups: saved.groups.map((group) => ({
-      title: group?.title || "未命名",
+      title: normalizeGroupTitle(group?.title, "未命名"),
       links: (group?.links || []).filter((link) => link?.name && validUrl(link.url))
     }))
   };
@@ -113,27 +190,22 @@ export async function loadSettings() {
 }
 
 export async function saveSettings() {
-  /* 以内存里的分组为骨架（标题、组数都跟着它走），再按 textarea 的 data-group 覆盖 links。
-     早先这里用 cloneDefaults() 当骨架：存储里组数和默认值不一致时，
-     多出来的 textarea 会撞上下标越界，报的还是句看不懂的 TypeError。 */
+  /* 以内存里的分组为骨架（组数跟着它走），再按 data-group 覆盖标题与链接。 */
   const groups = state.groups.map((group) => ({ title: group.title, links: [...group.links] }));
 
   try {
+    $$("#editor .editor-group-title").forEach((input) => {
+      const index = Number(input.dataset.group);
+      const group = groups[index];
+      if (!group) return;
+      group.title = normalizeGroupTitle(input.value, group.title);
+    });
+
     $$("#editor textarea").forEach((textarea) => {
       const index = Number(textarea.dataset.group);
       const group = groups[index];
       if (!group) return;
-
-      group.links = textarea.value
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => {
-          const [name, ...rest] = line.split("|");
-          const url = validUrl(rest.join("|").trim());
-          if (!name.trim() || !url) throw new Error(`“${group.title}”中有无效行：${line}`);
-          return { name: name.trim().slice(0, 20), url };
-        });
+      group.links = parseLinksText(textarea.value, group.title);
     });
 
     const picked = $("#engine")?.value;
@@ -161,10 +233,6 @@ export async function resetSettings() {
         不补的话 location.href 会按相对路径解析，跳到 chrome-extension://…/localhost:8080，直接 404。
      3) 裸域名 —— 补 https://。顶级段要求至少两个字母，
         这样 "1.5" "2024.10" 才不会被当成网站（原来的写法两个都会被导航走）。 */
-const SCHEME_RE = /^https?:\/\//i;
-const LOCAL_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?([/?#]\S*)?$/i;
-const DOMAIN_RE = /^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(:\d+)?([/?#]\S*)?$/i;
-
 export function resolveTarget(query) {
   const text = String(query ?? "").trim();
   if (SCHEME_RE.test(text)) return text;

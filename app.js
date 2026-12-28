@@ -23,6 +23,7 @@ import { initAlbumSettings } from "./js/album-settings.js";
 import { initTheme } from "./js/theme.js";
 import { initAtmosphere } from "./js/atmosphere.js";
 import { initClear } from "./js/clear.js";
+import { initBackup } from "./js/backup.js";
 import {
   loadSettings, renderEditor, resetSettings, resolveTarget, saveSettings
 } from "./js/links.js";
@@ -139,6 +140,7 @@ async function boot() {
   await step("右下角胶囊", initDock);
   await step("清除数据", initClear);
   await step("弹窗", initDialogs);
+  await step("配置备份", initBackup);
   /* 插件动态加载：插件目录出任何错都只记一条日志，不影响主页其它功能 */
   await step("插件", async () => {
     const { initPlugins } = await import("./plugins/host.js");

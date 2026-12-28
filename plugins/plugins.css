@@ -131,14 +131,20 @@ body.wp-active .pulse { text-shadow: 0 1px 10px rgba(0, 0, 0, .42); }
 .wp-poster,
 .wp-video {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; display: block;
+  object-fit: cover; object-position: center; display: block;
 }
-.wp-poster { opacity: 0; transition: opacity .2s ease; }
+.wp-poster { z-index: 0; opacity: 0; transition: opacity .2s ease; }
 .wp-poster.on { opacity: 1; }
-.wp-video { opacity: 0; transition: opacity .35s ease; }
+.wp-video { z-index: 1; opacity: 0; transition: opacity .38s ease; }
+.wp-video.is-front { z-index: 2; }
 .wp-video.ready { opacity: 1; }
+body.no-motion .wp-video { transition: none; }
+.wp-stage[data-fit="cover-top"] .wp-poster,
+.wp-stage[data-fit="cover-top"] .wp-video { object-fit: cover; object-position: center top; }
+.wp-stage[data-fit="contain"] .wp-poster,
+.wp-stage[data-fit="contain"] .wp-video { object-fit: contain; object-position: center; }
 .wp-scrim {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; z-index: 3;
   background: rgba(8, 12, 10, var(--wp-scrim, .28));
 }
 

@@ -6,6 +6,7 @@ import {
   formatBytes,
   normalizePrefs,
   pickNextId,
+  pickPrevId,
 } from "../plugins/wallpaper/logic.js";
 
 test("normalizePrefs 归一合法配置、裁剪音量与暗幕范围并兜底异常输入", () => {
@@ -15,6 +16,7 @@ test("normalizePrefs 归一合法配置、裁剪音量与暗幕范围并兜底�
       mode: "interval",
       order: "random",
       intervalMin: 30,
+      fit: "cover-top",
       muted: false,
       volume: 1.5,
       scrim: 0.95,
@@ -24,14 +26,17 @@ test("normalizePrefs 归一合法配置、裁剪音量与暗幕范围并兜底�
       mode: "interval",
       order: "random",
       intervalMin: 30,
+      fit: "cover-top",
       muted: false,
       volume: 1,
       scrim: 0.7,
       currentId: "rain.mp4::1024",
     }
   );
+  assert.equal(normalizePrefs({ mode: "ended", fit: "contain" }).mode, "ended");
+  assert.equal(normalizePrefs({ mode: "ended", fit: "contain" }).fit, "contain");
   assert.deepEqual(
-    normalizePrefs({ mode: "bogus", order: "bad", intervalMin: 99, volume: -0.2, scrim: -1 }),
+    normalizePrefs({ mode: "bogus", order: "bad", intervalMin: 99, fit: "stretch", volume: -0.2, scrim: -1 }),
     {
       ...WALLPAPER_DEFAULT,
       volume: 0,
@@ -52,6 +57,15 @@ test("pickNextId 正确处理空列表、单视频、顺序轮换与不重复随
   assert.equal(next, "a");
   const next2 = pickNextId(["a", "b", "c"], "b", "random", () => 0.99);
   assert.equal(next2, "c");
+});
+
+test("pickPrevId 正确处理顺序回退、首尾回绕与随机避重", () => {
+  assert.equal(pickPrevId([], "", "sequential"), "");
+  assert.equal(pickPrevId(["a"], "a", "sequential"), "a");
+  assert.equal(pickPrevId(["a", "b", "c"], "b", "sequential"), "a");
+  assert.equal(pickPrevId(["a", "b", "c"], "a", "sequential"), "c");
+  assert.equal(pickPrevId(["a", "b", "c"], "missing", "sequential"), "c");
+  assert.equal(pickPrevId(["a", "b", "c"], "b", "random", () => 0), "a");
 });
 
 test("formatBytes 准确格式化 KB 与 MB", () => {

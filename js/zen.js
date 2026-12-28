@@ -11,9 +11,9 @@ import { nextZenMode, normalizeZenMode, zenUsesFullscreen } from "./zen-mode.js"
 const ZEN_KEY = "greenHomeZen";
 
 const MODE_META = {
-  "": { label: "进入极简模式", title: "全屏极简模式（时钟 + 搜索，再点进入纯享）" },
-  zen: { label: "进入纯享壁纸模式", title: "当前：极简模式（再点隐藏时钟与搜索，Esc 退出）" },
-  pure: { label: "恢复完整主页", title: "当前：纯享壁纸（再点或按 Esc 恢复主页，按 / 搜索）" },
+  "": { label: "进入极简模式", title: "极简模式（时钟 + 搜索，再点全屏纯享）" },
+  zen: { label: "进入全屏纯享壁纸", title: "当前：极简模式（再点进入全屏纯享，Esc 退出）" },
+  pure: { label: "恢复完整主页", title: "当前：全屏纯享（再点或按 Esc 恢复主页，按 / 搜索）" },
 };
 
 /* 页面级全屏：只有请求全屏的按钮才会触发，无用户手势时静默失败即可 */
@@ -109,6 +109,7 @@ export function initZen() {
     /* 纯享壁纸下按 / 键：立刻浮出极简搜索框并聚焦，随手搜完即走 */
     if (current === "pure" && event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !isTyping(event.target)) {
       event.preventDefault();
+      exitFullscreen();
       apply("zen", true);
       $("#search-input")?.focus();
     }

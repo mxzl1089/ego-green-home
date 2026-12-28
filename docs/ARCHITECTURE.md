@@ -18,7 +18,7 @@ ego-green-home/
 │   ├── theme-init.js        # 首屏防闪同步脚本（读取 localStorage 缓存主题）
 │   ├── theme.js             # 主题切换、按钟点自动切换与首屏缓存写入
 │   ├── atmosphere.js        # 时段/季节氛围、三层视差、花园彩蛋与临时预览
-│   ├── zen.js / zen-mode.js # 极简三态（完整/极简/纯享）、页面全屏联动与纯逻辑
+│   ├── zen.js / zen-mode.js # 极简三态（完整/极简/纯享）与纯逻辑
 │   ├── clock.js             # 时钟、问候语、日/年进度与太阳/月亮弧线位置
 │   ├── quotes.js            # 每日一句展示与点击切换
 │   ├── motion.js            # 动效总开关与状态查询
@@ -47,7 +47,7 @@ ego-green-home/
 4. **插件（B站字幕）**：`plugins/bili-subs/content.js` 读取 `greenHomePlugins["bili-subs"]`，调用 B 站接口并借助 `core.js` / `formats.js` 生成字幕，写入 `biliSubsJob` 后通知后台打开 `export.html`。
 5. **导出页**：`plugins/bili-subs/export.js` 读取 `biliSubsJob` 用 File System Access API 写盘，并读写 `biliSubsPrompt` 管理可编辑的 AI 整理提示词。
 6. **插件（动态壁纸）**：`plugins/host.js` 初始化时调用插件的 `boot(ctx)`；`plugins/wallpaper/plugin.js` 读取 `greenHomeWallpaper` 与 `qingya-wallpaper` IndexedDB，在 `body` 前注入全屏舞台，并监听 `album:cleared` 与插件开关变化。
-7. **极简与氛围**：`js/zen.js` 维护 `html[data-zen]` 三态并同步 `greenHomeZen`，进入 `zen`/`pure` 时调用 Fullscreen API 隐藏浏览器工具栏、退出全屏时同步复位；`js/atmosphere.js` 按当前时间/季节写 `html[data-daypart]`、`html[data-season]`，预览面板只改 DOM 不写存储。
+7. **极简与氛围**：`js/zen.js` 维护 `html[data-zen]` 三态并同步 `greenHomeZen`；`js/atmosphere.js` 按当前时间/季节写 `html[data-daypart]`、`html[data-season]`，预览面板只改 DOM 不写存储。
 
 ## 存储键清单
 

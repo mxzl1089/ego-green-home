@@ -14,7 +14,8 @@ const HOUR = 3600000;
 
 const defaultPrefs = () => ({
   hours: CLEAR_DEFAULT_HOURS,
-  types: Object.fromEntries(CLEAR_TYPES.map((type) => [type.id, type.defaultOn]))
+  types: Object.fromEntries(CLEAR_TYPES.map((type) => [type.id, type.defaultOn])),
+  albumClearsWallpaper: false
 });
 
 export function normalizeClearPrefs(stored) {
@@ -22,7 +23,8 @@ export function normalizeClearPrefs(stored) {
   const known = CLEAR_RANGES.map((item) => item.hours);
   return {
     hours: known.includes(Number(stored.hours)) ? Number(stored.hours) : CLEAR_DEFAULT_HOURS,
-    types: Object.fromEntries(CLEAR_TYPES.map((type) => [type.id, stored.types?.[type.id] ?? type.defaultOn]))
+    types: Object.fromEntries(CLEAR_TYPES.map((type) => [type.id, stored.types?.[type.id] ?? type.defaultOn])),
+    albumClearsWallpaper: Boolean(stored.albumClearsWallpaper)
   };
 }
 
@@ -80,6 +82,15 @@ function renderControls() {
       return label;
     }));
   }
+
+  const albumWp = $("#clear-album-wallpaper");
+  if (albumWp) {
+    albumWp.checked = Boolean(prefs.albumClearsWallpaper);
+    albumWp.addEventListener("change", () => {
+      prefs.albumClearsWallpaper = albumWp.checked;
+      save();
+    });
+  }
 }
 
 /* 某个 API 不可用/报错就跳过那一项，不影响清理本身。 */
@@ -111,6 +122,7 @@ function buildData() {
 }
 
 const albumSelected = () => Boolean(prefs.types.album);
+const wallpaperSelected = () => Boolean(prefs.types.wallpaper);
 
 /* 清完顺手关掉当前窗口的其它标签页：清数据通常意味着"从头开始"，
    留着几十个旧标签页没意义。当前这一页留着 —— 把它也关掉会连窗口一起没。
@@ -144,10 +156,17 @@ async function clearAlbumOnly(button) {
     /* 打戳叫醒已经开着的网页：它们内存里还留着旧清单，不刷新就一直显示老照片 */
     await markAlbumChanged();
     document.dispatchEvent(new Event("album:cleared"));
+    const withWallpaper = Boolean(prefs.albumClearsWallpaper);
+    if (withWallpaper) document.dispatchEvent(new Event("wallpaper:cleared"));
     const mb = use.total / 1048576;
-    showToast(use.count
-      ? `已清空相册 ${use.count} 张（${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB），原文件夹没动。`
-      : "相册里本来就没有照片。");
+    const sizeText = mb < 10 ? mb.toFixed(1) : Math.round(mb);
+    if (use.count) {
+      showToast(withWallpaper
+        ? `已清空相册 ${use.count} 张（${sizeText} MB）与动态壁纸，原文件夹没动。`
+        : `已清空相册 ${use.count} 张（${sizeText} MB），动态壁纸已保留。`);
+    } else {
+      showToast(withWallpaper ? "已清空动态壁纸（相册本来就没有照片）。" : "相册里本来就没有照片。");
+    }
   } catch (error) {
     showToast(`清空相册失败：${error?.message || error}`);
   } finally {
@@ -161,13 +180,14 @@ async function runClear() {
 
   const data = buildData();
   const withAlbum = albumSelected();
-  if (!Object.keys(data).length && !withAlbum) {
-    showToast("一项都没勾，先去「自定义 → 清除数据」里选。");
+  const withWallpaper = wallpaperSelected();
+  if (!Object.keys(data).length && !withAlbum && !withWallpaper) {
+    showToast("一项都没勾，先去「设置 → 数据清理」里选。");
     return;
   }
 
   const remove = globalThis.chrome?.browsingData?.remove;
-  if (typeof remove !== "function" && !withAlbum) {
+  if (typeof remove !== "function" && !withAlbum && !withWallpaper) {
     openNativePage();
     showToast("当前环境不支持直接清除，已打开浏览器清除页。");
     return;
@@ -185,16 +205,19 @@ async function runClear() {
       await markAlbumChanged();
       document.dispatchEvent(new Event("album:cleared"));
     }
+    if (withWallpaper) {
+      document.dispatchEvent(new Event("wallpaper:cleared"));
+    }
     const details = CLEAR_TYPES
       .filter((type) => prefs.types[type.id])
       .map((type) => {
         if (type.local === "album") return `相册照片 ${albumCount} 张`;
+        if (type.local === "wallpaper") return "动态壁纸";
         const n = type.count ? counts[type.count] : undefined;
         return Number.isInteger(n) ? `${type.label} ${n} 条` : type.label;
       });
     const label = CLEAR_RANGES.find((item) => item.hours === prefs.hours)?.label ?? "";
-    /* 相册按整库清，跟时间范围无关，得说清楚，免得以为只清了最近 24 小时的照片 */
-    const tail = withAlbum ? "（相册按整库清，不受时间范围限制）" : "（部分类型无法计数）";
+    const tail = (withAlbum || withWallpaper) ? "（本地媒体按整库清，不受时间范围限制）" : "（部分类型无法计数）";
     const closed = await closeOtherTabs();
     showToast(`已清除最近 ${label}：${details.join(" · ")}${tail}${closed ? `，并关掉 ${closed} 个标签页` : ""}`);
   } catch (error) {
